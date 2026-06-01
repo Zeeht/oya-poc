@@ -1,0 +1,79 @@
+/**
+ * OYA — Nuxt 3 SSG configuration.
+ *
+ * Stratégie d'hébergement : SSG via Vercel. Les contenus statiques (questions,
+ * métiers, compétences) sont fetchés au build time depuis Airtable via le
+ * webhook n8n WF1 ; le navigateur n'appelle jamais Airtable directement.
+ * Les écritures (submit, results, purge) passent par les routes server/api/
+ * qui relayent vers n8n — la clé API et l'URL des webhooks privés ne fuient
+ * jamais dans le bundle client (cf. règle 4.5 du README handoff).
+ */
+export default defineNuxtConfig({
+  compatibilityDate: '2025-05-01',
+  devtools: { enabled: true },
+  ssr: true,
+  // Pré-rendu complet : pas de runtime serveur en prod.
+  nitro: {
+    preset: 'static',
+  },
+
+  modules: ['@nuxtjs/tailwindcss'],
+
+  css: ['~/assets/css/tokens.css'],
+
+  app: {
+    head: {
+      htmlAttrs: { lang: 'fr' },
+      title: 'OYA — Et si votre prochain métier nourrissait le monde ?',
+      meta: [
+        { charset: 'utf-8' },
+        { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+        {
+          name: 'description',
+          content:
+            "OYA — Outil de diagnostic d'orientation vers les métiers de la transition alimentaire. 13 questions, 6 minutes, recommandations personnalisées.",
+        },
+      ],
+      link: [
+        { rel: 'icon', type: 'image/png', href: '/assets/logo.png' },
+        // Webfonts (Poppins charte + Fredoka substitut Aller Display — voir
+        // README projet, section « Dette typographique »)
+        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
+        {
+          rel: 'stylesheet',
+          href: 'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Fredoka:wght@400;500;600;700&display=swap',
+        },
+      ],
+    },
+  },
+
+  // Variables exposées au runtime. Les valeurs publiques sont visibles dans
+  // le bundle client ; les privées restent côté serveur (server/api/).
+  runtimeConfig: {
+    // Privé — n8n webhook base URL côté serveur (proxies server/api/).
+    n8nWebhookBaseUrl: process.env.N8N_WEBHOOK_BASE_URL ?? '',
+    // Privé — Airtable n'est utilisé qu'au build time (pré-rendu).
+    airtableApiKey: process.env.AIRTABLE_API_KEY ?? '',
+    airtableBaseId: process.env.AIRTABLE_BASE_ID ?? 'appxHIL8PRtrHEbD9',
+
+    public: {
+      // Public — basename pour les liens emails (inclut le token).
+      frontBaseUrl: process.env.NUXT_PUBLIC_FRONT_BASE_URL ?? 'http://localhost:3000',
+      // Active les mocks server/api/ quand n8n n'est pas branché.
+      useN8nMocks: process.env.NUXT_PUBLIC_USE_N8N_MOCKS === 'true',
+    },
+  },
+
+  typescript: {
+    strict: true,
+    typeCheck: false, // exécuté via `npm run type-check` séparément
+  },
+
+  components: [
+    {
+      path: '~/components',
+      pathPrefix: false,
+    },
+  ],
+})

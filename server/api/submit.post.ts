@@ -1,0 +1,52 @@
+/**
+ * POST /api/submit — proxy vers n8n WF2 (parcours questionnaire).
+ *
+ * Validation Zod côté serveur AVANT relais (cf. règle 4.5 README handoff —
+ * ne pas faire confiance au client). Si `useN8nMocks` est actif, on retourne
+ * un token simulé sans appeler n8n.
+ */
+import { defineEventHandler, readBody, createError } from 'h3'
+import { submitPayloadSchema } from '~/services/schemas'
+import { uuidv4 } from '~/utils/uuid'
+
+export default defineEventHandler(async (event) => {
+  const body = await readBody(event)
+  const parsed = submitPayloadSchema.safeParse(body)
+  if (!parsed.success) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Bad Request',
+      data: {
+        status: 'error',
+        message: parsed.error.issues.map((i) => i.message).join(', '),
+      },
+    })
+  }
+
+  const config = useRuntimeConfig(event)
+
+  if (config.public.useN8nMocks) {
+    // Mode mock — pas d'appel réseau, on simule un token de session.
+    return { status: 'ok', token: uuidv4() }
+  }
+
+  // Relais vers n8n — la clé/URL ne fuit jamais côté client (runtimeConfig privé).
+  const url = `${config.n8nWebhookBaseUrl}/oya/submit`
+  try {
+    const upstream = await $fetch<{ status: 'ok'; token: string }>(url, {
+      method: 'POST',
+      body: parsed.data,
+      headers: { 'X-OYA-Origin': config.public.frontBaseUrl },
+    })
+    return upstream
+  } catch (err) {
+    throw createError({
+      statusCode: 502,
+      statusMessage: 'Bad Gateway',
+      data: {
+        status: 'error',
+        message: err instanceof Error ? err.message : 'Erreur n8n',
+      },
+    })
+  }
+})

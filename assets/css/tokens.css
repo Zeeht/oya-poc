@@ -1,0 +1,381 @@
+/* ============================================================================
+   OYA — Design tokens (source unique).
+   Référentiel d'autorité : Charte Graphique OYA 2025 + bundle Claude Design.
+   Toute valeur consommée dans le code (Tailwind, Vue, CSS) part d'ici.
+   Voir aussi `tailwind.config.ts` qui expose ces tokens en classes utilitaires.
+   ============================================================================ */
+
+:root {
+  /* ---------- Brand colors ---------- */
+  --oya-coral: #f46f4c;       /* « o » du logo, accents tertiaires */
+  --oya-orange: #f6a20e;      /* « Y/a » du logo, CTA primary, scores */
+  --oya-orange-hover: #e5940a;
+  --oya-lime: #accb41;        /* feuilles, badges acquis */
+  --oya-green: #3f886b;       /* secondary, hover liens */
+  --oya-night: #2a3a47;       /* fonds sombres, navbar, headings */
+  --oya-night-hover: #1f2c36;
+  --oya-text: #424242;
+  --oya-text-muted: #595959;  /* secondaire WCAG-safe sur blanc */
+
+  --oya-white: #ffffff;
+  --oya-bg-soft: #fff9f2;     /* warm off-white pour zones d'accent */
+  --oya-bg-cream: #fffcf6;    /* cream principal (E1, E5) */
+  --oya-bg-cream-deep: #fbf6ec; /* alternative plus saturée si besoin */
+
+  --oya-line: #e7e2d8;        /* hairlines, séparateurs */
+  --oya-line-dark: #d6cfbe;   /* bordures inputs */
+  --oya-stroke-soft: #d3cbb8; /* trait Frame default */
+  --oya-stroke-empty: #e2dac6;/* rail vide Progress */
+  --oya-stroke-pencil: #c9c2b2; /* radio/check non coché */
+
+  /* ---------- Couleurs dérivées (utilisées ≥ 2× dans les composants) ---------- */
+  --oya-orange-light: #ffb73c;     /* gradient stop barres de progression */
+  --oya-orange-disabled: #fbe7bd;  /* HandButton primary disabled */
+  --oya-pill-double-stroke: #ffd58a; /* Frame pill double-pass crayon */
+  --oya-green-pale: #f2f8f5;       /* HandButton secondary bg */
+  --oya-green-pale-hover: #e6f1ec; /* HandButton secondary bg hover */
+  --oya-soil: #c9a87a;             /* SproutCircle / SproutLoader (terre) */
+  --oya-soil-deep: #9a7b4f;        /* SproutLoader (racines, graine) */
+  --oya-pencil-faint: #a8a096;     /* StepList step pending */
+  --oya-stone: #ede9df;            /* RankBadge non-first */
+
+  /* ---------- Semantic ---------- */
+  --color-bg: var(--oya-white);
+  --color-bg-alt: var(--oya-bg-soft);
+  --color-fg: var(--oya-text);
+  --color-fg-muted: var(--oya-text-muted);
+  --color-fg-inverse: var(--oya-white);
+  --color-primary: var(--oya-orange);
+  --color-primary-hover: var(--oya-orange-hover);
+  --color-secondary: var(--oya-green);
+  --color-accent: var(--oya-coral);
+  --color-positive: var(--oya-lime);
+  --color-surface-dark: var(--oya-night);
+  --color-border: var(--oya-line);
+
+  /* ---------- Type families ----------
+     Aller Display non disponible Google Fonts → Fredoka comme substitut.
+     Voir README projet, section « Dette typographique ». */
+  --font-display: 'Fredoka', 'Aller Display', 'Nunito', system-ui, sans-serif;
+  --font-sans: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* ---------- Type scale (mobile-first, fluid) ---------- */
+  --fs-h1: clamp(2rem, 5vw + 1rem, 3.25rem);   /* 32–52px */
+  --fs-h2: clamp(1.5rem, 3vw + 1rem, 2.25rem); /* 24–36px */
+  --fs-h3: 1.125rem;                           /* 18px */
+  --fs-body: 1rem;                             /* 16px */
+  --fs-small: 0.875rem;                        /* 14px */
+  --fs-micro: 0.75rem;                         /* 12px */
+
+  --lh-tight: 1.1;
+  --lh-snug: 1.3;
+  --lh-body: 1.55;
+
+  --ls-eyebrow: 0.08em;
+  --ls-badge: 0.06em;
+  --ls-display: 0.01em;
+
+  /* ---------- Radii (charte : max 8px) ---------- */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-pill: 999px;
+
+  /* ---------- Spacing (4-pt grid) ---------- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 64px;
+
+  /* ---------- Shadows (4 stacks layered, teintées night) ---------- */
+  --shadow-card:
+    0 0 0 1px rgba(42, 58, 71, 0.04),
+    0 1px 1px rgba(42, 58, 71, 0.05),
+    0 4px 8px -2px rgba(42, 58, 71, 0.06),
+    0 12px 24px -8px rgba(42, 58, 71, 0.08);
+  --shadow-elevated:
+    0 0 0 1px rgba(42, 58, 71, 0.04),
+    0 2px 4px rgba(42, 58, 71, 0.06),
+    0 12px 24px -6px rgba(42, 58, 71, 0.10),
+    0 28px 56px -12px rgba(42, 58, 71, 0.16);
+  --shadow-overlay:
+    0 0 0 1px rgba(42, 58, 71, 0.05),
+    0 8px 16px -4px rgba(42, 58, 71, 0.10),
+    0 32px 64px -16px rgba(42, 58, 71, 0.24),
+    0 64px 96px -32px rgba(42, 58, 71, 0.18);
+  --shadow-focus:
+    0 0 0 2px var(--oya-white),
+    0 0 0 4px rgba(246, 162, 14, 0.55),
+    0 0 0 8px rgba(246, 162, 14, 0.18);
+
+  /* ---------- Motion ---------- */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-soft: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
+  --dur-slow: 380ms;
+
+  /* ---------- Buttons (sizes — du bundle) ---------- */
+  --btn-min-h-sm: 34px;
+  --btn-min-h-md: 42px;
+  --btn-min-h-lg: 52px;
+}
+
+/* ---------- Element defaults ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Headings : display = Aller Display/Fredoka uppercase, h3 = Poppins UPPERCASE */
+h1,
+h2,
+.display {
+  font-family: var(--font-display);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: var(--ls-display);
+  line-height: var(--lh-tight);
+  color: var(--oya-night);
+  margin: 0;
+}
+
+h1 {
+  font-size: var(--fs-h1);
+}
+h2 {
+  font-size: var(--fs-h2);
+}
+
+h3,
+.h3 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: var(--fs-h3);
+  line-height: var(--lh-snug);
+  color: var(--oya-night);
+  margin: 0;
+}
+
+p {
+  margin: 0 0 var(--sp-4) 0;
+}
+
+a {
+  color: var(--oya-green);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1.5px;
+}
+a:hover {
+  color: var(--oya-night);
+}
+
+::selection {
+  background: var(--oya-orange);
+  color: var(--oya-white);
+}
+
+/* Focus visible global, cohérent shadow-focus */
+:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(246, 162, 14, 0.45);
+  border-radius: var(--radius-sm);
+}
+
+/* ---------- Reveal-on-scroll primitive ---------- */
+.oya-reveal {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .oya-reveal {
+    opacity: 0;
+    transform: translateY(32px);
+    transition:
+      opacity 700ms var(--ease-soft),
+      transform 700ms var(--ease-soft);
+  }
+  .oya-reveal[data-from='left'] {
+    transform: translateX(-32px);
+  }
+  .oya-reveal[data-from='right'] {
+    transform: translateX(32px);
+  }
+  .oya-reveal[data-from='up-sm'] {
+    transform: translateY(20px);
+  }
+  .oya-reveal[data-from='up-lg'] {
+    transform: translateY(48px);
+  }
+  .oya-reveal.is-visible {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oya-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* ---------- Hero carousel (utilitaires globaux) ---------- */
+.oya-hero-carousel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.oya-hero-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1200ms cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: opacity;
+}
+.oya-hero-slide.is-active {
+  opacity: 1;
+}
+.oya-hero-slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transform: scale(1);
+  transform-origin: center center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .oya-hero-slide.is-active img {
+    animation: oyaKenBurns 6200ms var(--ease-soft) forwards;
+  }
+  @keyframes oyaKenBurns {
+    0% {
+      transform: scale(1);
+    }
+    100% {
+      transform: scale(1.05);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .oya-hero-slide {
+    transition: opacity 0ms;
+  }
+}
+
+.oya-hero-dots {
+  position: absolute;
+  left: 24px;
+  bottom: 24px;
+  display: flex;
+  gap: 8px;
+  z-index: 2;
+}
+.oya-hero-dots button {
+  width: 28px;
+  height: 3px;
+  border: 1px solid var(--oya-orange);
+  background: transparent;
+  border-radius: 0;
+  padding: 0;
+  cursor: pointer;
+  transition:
+    background-color 320ms ease,
+    width 320ms ease;
+}
+.oya-hero-dots button.is-active {
+  background: var(--oya-orange);
+  width: 36px;
+}
+
+/* ---------- Animations transverses (questionnaire, loading) ---------- */
+@keyframes oyaSlideInRight {
+  0% {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes oyaSlideInLeft {
+  0% {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes oyaFadeIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes oyaFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes oyaPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.4);
+    opacity: 0.6;
+  }
+}
+@keyframes oyaSprout {
+  0% {
+    transform: scaleY(0.18) translateY(8px) rotate(-3deg);
+    opacity: 0.6;
+  }
+  35% {
+    transform: scaleY(0.7) translateY(2px) rotate(2deg);
+    opacity: 1;
+  }
+  65% {
+    transform: scaleY(1) translateY(0) rotate(-1.5deg);
+  }
+  100% {
+    transform: scaleY(0.18) translateY(8px) rotate(-3deg);
+    opacity: 0.6;
+  }
+}
