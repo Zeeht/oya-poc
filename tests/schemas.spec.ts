@@ -6,7 +6,6 @@ import { describe, it, expect } from 'vitest'
 import {
   submitPayloadSchema,
   resultsPayloadSchema,
-  purgePayloadSchema,
   emailSchema,
 } from '../services/schemas'
 import { mockResultsPayload } from '../server/api/_mocks/results'
@@ -110,15 +109,6 @@ describe('resultsPayloadSchema', () => {
     }
     const r = resultsPayloadSchema.safeParse(broken)
     expect(r.success).toBe(false)
-  })
-})
-
-describe('purgePayloadSchema', () => {
-  it('accepte un token UUID', () => {
-    expect(purgePayloadSchema.safeParse({ token: VALID_UUID }).success).toBe(true)
-  })
-  it('rejette une chaîne quelconque', () => {
-    expect(purgePayloadSchema.safeParse({ token: 'abc' }).success).toBe(false)
   })
 })
 

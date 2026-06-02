@@ -55,30 +55,6 @@ export const submitQuestionnaire = async (
   }
 }
 
-export const requestPurge = async (token: string): Promise<ApiResult<{ status: 'deleted' }>> => {
-  try {
-    const res = await fetch('/api/purge', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token }),
-    })
-    const json = (await res.json()) as { status?: string; message?: string }
-    if (!res.ok) {
-      return { ok: false, status: res.status, message: json.message ?? `HTTP ${res.status}` }
-    }
-    if (json.status !== 'deleted') {
-      return { ok: false, status: 502, message: 'Réponse serveur inattendue' }
-    }
-    return { ok: true, data: { status: 'deleted' } }
-  } catch (err) {
-    return {
-      ok: false,
-      status: 0,
-      message: err instanceof Error ? err.message : 'Erreur réseau',
-    }
-  }
-}
-
 /**
  * Envoie les résultats par email à la demande (bouton de la page résultats).
  * Relais vers n8n W8 via `/api/send-results`. `token` identifie la session

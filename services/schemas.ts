@@ -118,16 +118,6 @@ export const w3ResultsSchema = z.object({
 export type W3Results = z.infer<typeof w3ResultsSchema>
 
 /* ------------------------------------------------------------------ */
-/*  Purge (POST /api/purge → n8n WF5)                                  */
-/* ------------------------------------------------------------------ */
-
-export const purgePayloadSchema = z.object({
-  token: z.string().uuid(),
-})
-
-export type PurgePayloadValid = z.infer<typeof purgePayloadSchema>
-
-/* ------------------------------------------------------------------ */
 /*  Réponses serveur génériques                                        */
 /* ------------------------------------------------------------------ */
 
@@ -141,10 +131,6 @@ export const submitResponseSchema = z.object({
   status: z.literal('ok'),
   session_id: z.string().optional(),
   redirect: z.string().optional(),
-})
-
-export const purgeResponseSchema = z.object({
-  status: z.literal('deleted'),
 })
 
 export const errorResponseSchema = z.object({
