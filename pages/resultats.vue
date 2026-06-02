@@ -26,6 +26,10 @@ import type { ResultsPayload } from '~/types'
 const route = useRoute()
 const { fetchResults, status, data } = useResults()
 
+// V0.1 — Les résultats sont personnels (liés à un token) : on interdit leur
+// indexation par les moteurs. CE20.x (hygiène d'exposition des données).
+useHead({ meta: [{ name: 'robots', content: 'noindex, nofollow' }] })
+
 const payload = ref<ResultsPayload>(mockResultsPayload)
 // Token de session (présent quand on arrive via le lien email) → permet
 // l'envoi des résultats par email à la demande (section EmailCapture).
