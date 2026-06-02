@@ -3,26 +3,44 @@
  * Section dark E5 « Et maintenant ? » avec 3 cards (PDF, conseiller,
  * formations). Référence : `oya-prototype/project/results.jsx` `<NextSteps>`.
  */
+import { useRoute } from 'vue-router'
+
 const cards = [
   {
     title: 'Creusez ces pistes',
     body: "Téléchargez vos résultats en PDF et prenez le temps d'y réfléchir.",
     cta: 'Télécharger en PDF',
     icon: 'search',
+    action: 'print',
   },
   {
     title: 'Échangez avec un conseiller',
     body: 'Un entretien gratuit de 30 minutes avec un conseiller Les Cols Verts.',
-    cta: 'Prendre rendez-vous',
+    cta: 'Bientôt disponible',
     icon: 'phone',
+    action: 'rdv',
   },
   {
     title: 'Explorez les formations',
-    body: 'Découvrez les formations disponibles dans votre région pour ces métiers.',
+    body: 'Découvrez les formations OYA pour rejoindre ces métiers.',
     cta: 'Voir les formations',
     icon: 'book',
+    action: 'formations',
   },
 ] as const
+
+const route = useRoute()
+
+const onAction = (action: (typeof cards)[number]['action']) => {
+  if (action === 'print') {
+    // Vue d'impression dédiée (légère) dans un nouvel onglet — pas de freeze.
+    const token = route.query.token ? `?token=${route.query.token}` : ''
+    if (typeof window !== 'undefined') window.open(`/resultats-pdf${token}`, '_blank')
+  } else if (action === 'formations') {
+    navigateTo('/formations')
+  }
+  // 'rdv' : prise de rendez-vous — à venir.
+}
 </script>
 
 <template>
@@ -145,17 +163,21 @@ const cards = [
           </p>
           <div style="margin-top: 6px">
             <button
-              class="oya-next-cta inline-flex items-center font-sans font-semibold cursor-pointer"
-              style="
-                background: transparent;
-                border: 1.5px solid var(--oya-lime);
-                color: var(--oya-lime);
-                padding: 10px 16px;
-                border-radius: 8px;
-                font-size: 13px;
-                gap: 8px;
-                transition: all 180ms;
-              "
+              class="oya-next-cta inline-flex items-center font-sans font-semibold"
+              :style="{
+                background: 'transparent',
+                border: '1.5px solid var(--oya-lime)',
+                color: 'var(--oya-lime)',
+                padding: '10px 16px',
+                borderRadius: '8px',
+                fontSize: '13px',
+                gap: '8px',
+                transition: 'all 180ms',
+                cursor: c.action === 'rdv' ? 'default' : 'pointer',
+                opacity: c.action === 'rdv' ? 0.55 : 1,
+              }"
+              :disabled="c.action === 'rdv'"
+              @click="onAction(c.action)"
             >
               {{ c.cta }}
               <ArrowRight :size="12" color="currentColor" />
