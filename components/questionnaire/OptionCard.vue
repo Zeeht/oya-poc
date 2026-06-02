@@ -69,7 +69,7 @@ const indicatorStyle = computed(() => ({
     @click="$emit('click')"
   >
     <span aria-hidden="true" :style="iconWrapStyle">
-      <UiIcon :kind="option.iconKind" :size="20" stroke-width="1.6" />
+      <UiIcon :kind="option.iconKind" :size="20" :stroke-width="1.6" />
     </span>
     <span
       :style="{

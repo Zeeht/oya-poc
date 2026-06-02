@@ -11,7 +11,7 @@ const FACTS = [
   "Les formations courtes de reconversion (3 à 6 mois) dans le secteur alimentaire affichent des taux d'insertion supérieurs à 80 % à 6 mois.",
 ] as const
 
-const fact = ref(FACTS[0])
+const fact = ref<string>(FACTS[0])
 
 onMounted(() => {
   const idx = Math.floor(Math.random() * FACTS.length)

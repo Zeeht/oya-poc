@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
  * Overlay narratif qui apparaît entre les questions (Q2/Q5/Q8 dans le bundle)
- * et avant le passage en E4. Émet `done` après 1.9s pour que le parent
- * avance la machine d'état.
+ * et avant le passage en E4. Émet `done` après 3.9s (temps de lecture) pour
+ * que le parent avance la machine d'état.
  * Référence : `oya-prototype/project/questionnaire.jsx` `<TransitionOverlay>`.
  */
 import { onMounted, onBeforeUnmount } from 'vue'
@@ -13,7 +13,7 @@ const emit = defineEmits<{ (e: 'done'): void }>()
 let timer: ReturnType<typeof setTimeout> | null = null
 
 onMounted(() => {
-  timer = setTimeout(() => emit('done'), 1900)
+  timer = setTimeout(() => emit('done'), 3900)
 })
 
 onBeforeUnmount(() => {
