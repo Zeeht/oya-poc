@@ -4,7 +4,7 @@
  * pill marché, blocs strengths/gaps, CTA explorer + lien formations.
  * Référence : `oya-prototype/project/results.jsx` `<MetierCard>`.
  */
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import type { MetierResult } from '~/types'
 import RankBadge from './RankBadge.vue'
 import ScoreBar from './ScoreBar.vue'
@@ -33,6 +33,16 @@ const cardStyle = computed(() => ({
     : '0 2px 4px rgba(42,58,71,.05), 0 8px 20px -16px rgba(42,58,71,.18)',
   transform: isFirst.value ? 'translateY(-4px)' : 'none',
 }))
+
+const expanded = ref(false)
+
+/** Formations associées, parsées depuis la chaîne `formationsHint` ("A · B"). */
+const formations = computed<string[]>(() =>
+  (props.m.formationsHint || '')
+    .split(' · ')
+    .map((s) => s.trim())
+    .filter(Boolean),
+)
 </script>
 
 <template>
@@ -174,25 +184,69 @@ const cardStyle = computed(() => ({
         gap: 12px;
       "
     >
-      <HandButton variant="dark" size="md">
-        Explorer ce métier
+      <HandButton
+        variant="dark"
+        size="md"
+        :aria-label="expanded ? 'Réduire le détail du métier' : 'Explorer ce métier'"
+        @click="expanded = !expanded"
+      >
+        {{ expanded ? 'Réduire' : 'Explorer ce métier' }}
         <template #icon-right>
           <ArrowRight :size="14" color="#fff" />
         </template>
       </HandButton>
-      <a
-        v-if="m.formationsHint"
-        href="#formations"
-        class="font-sans font-medium no-underline"
-        style="
-          font-size: 13px;
-          color: var(--oya-green);
-          text-decoration: underline;
-          text-underline-offset: 4px;
-        "
+    </div>
+
+    <!-- Panneau détail (formations OYA associées) -->
+    <div
+      v-if="expanded"
+      style="
+        margin-top: 18px;
+        padding: 18px;
+        background: var(--oya-bg-soft);
+        border: 1px solid var(--oya-line);
+        border-radius: 12px;
+      "
+    >
+      <div
+        class="font-sans font-semibold uppercase"
+        style="font-size: 11px; letter-spacing: 0.08em; color: var(--oya-green); margin-bottom: 12px"
       >
-        {{ m.formationsHint }}
-      </a>
+        Formations OYA pour ce métier
+      </div>
+
+      <ul v-if="formations.length" style="list-style: none; margin: 0; padding: 0">
+        <li
+          v-for="(f, i) in formations"
+          :key="i"
+          class="text-ink"
+          style="
+            font-size: 13.5px;
+            line-height: 1.5;
+            padding: 8px 0;
+            border-bottom: 1px dashed var(--oya-line);
+            display: flex;
+            gap: 8px;
+          "
+        >
+          <span style="color: var(--oya-orange)">→</span>
+          <span>{{ f }}</span>
+        </li>
+      </ul>
+      <p v-else class="text-muted" style="font-size: 13px; margin: 0 0 12px">
+        Le détail des formations arrive prochainement.
+      </p>
+
+      <div style="margin-top: 14px">
+        <NuxtLink to="/formations" style="text-decoration: none">
+          <HandButton variant="secondary" size="sm">
+            Voir toutes les formations
+            <template #icon-right>
+              <ArrowRight :size="13" color="var(--oya-green)" />
+            </template>
+          </HandButton>
+        </NuxtLink>
+      </div>
     </div>
   </article>
 </template>

@@ -11,6 +11,7 @@ import { computed, ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import ResultsNav from '~/components/results/ResultsNav.vue'
 import ResultsHeader from '~/components/results/ResultsHeader.vue'
+import ResultsNarration from '~/components/results/ResultsNarration.vue'
 import MetiersGrid from '~/components/results/MetiersGrid.vue'
 import AdvisorBand from '~/components/results/AdvisorBand.vue'
 import EmailCapture from '~/components/results/EmailCapture.vue'
@@ -44,13 +45,34 @@ onMounted(async () => {
 
 <template>
   <div class="bg-white min-h-screen" data-oya-page="results">
-    <ResultsNav />
+    <ResultsNav class="oya-no-print" />
     <ResultsHeader :filters="payload.filters" />
+    <ResultsNarration :text="payload.narration" />
     <MetiersGrid :metiers="payload.metiers" />
-    <AdvisorBand />
-    <EmailCapture :token="token" />
-    <Methodology />
-    <NextSteps />
+    <AdvisorBand class="oya-no-print" />
+    <EmailCapture :token="token" class="oya-no-print" />
+    <Methodology class="oya-no-print" />
+    <NextSteps class="oya-no-print" />
     <ResultsFooter :generated-at="payload.generatedAt" />
   </div>
 </template>
+
+<style>
+/* Mise en page pour l'impression / export PDF (bouton « Télécharger en PDF »).
+   On masque la navigation et les sections d'action, on garde l'analyse + les
+   3 métiers + le pied de page. */
+@media print {
+  .oya-no-print {
+    display: none !important;
+  }
+  [data-oya-page='results'] {
+    background: #fff !important;
+  }
+  /* Éviter de couper une carte métier en deux entre deux pages. */
+  [data-oya-page='results'] article {
+    break-inside: avoid;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+}
+</style>

@@ -10,6 +10,8 @@ import type { ResultsPayload } from '~/types'
 export const mockResultsPayload: ResultsPayload = {
   generatedAt: new Date().toISOString(),
   filters: ['Sans pénibilité physique', 'Île-de-France', 'Rémunération SMIC+'],
+  narration:
+    "# Votre parcours vers la transition alimentaire\n\nVotre profil révèle un vrai goût pour la coordination et le terrain, doublé d'une sensibilité forte aux enjeux de transition. C'est une combinaison précieuse : elle ouvre des métiers où l'on relie les gens, les territoires et les pratiques alimentaires de demain.\n\n---\n\n## **1. Chargé·e de projet alimentation durable**\n\n**Correspondance : très forte.** Ce métier valorise votre expérience en gestion et votre attrait pour le terrain, avec une vraie marge d'autonomie.\n\n## **2. Animateur·rice de réseau alimentaire**\n\n**Correspondance : forte.** Un métier de contact humain et de transmission, principalement régional.\n\n## **À explorer sans tarder**\n\nCes trois pistes partent toutes de vos acquis. Prenez le temps de les explorer sans pression : une reconversion réussie, c'est d'abord un chemin qui vous ressemble.",
   metiers: [
     {
       rank: 1,
