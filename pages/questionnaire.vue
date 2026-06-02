@@ -5,7 +5,7 @@
  * (logique pure) + composants présentation (QuestionScreen, footer, overlay).
  * Référence : `oya-prototype/project/questionnaire.jsx`.
  */
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import QNav from '~/components/questionnaire/QNav.vue'
 import TopProgress from '~/components/questionnaire/TopProgress.vue'
@@ -14,19 +14,36 @@ import QuestionnaireFooter from '~/components/questionnaire/QuestionnaireFooter.
 import TransitionOverlay from '~/components/questionnaire/TransitionOverlay.vue'
 import { useAnswers } from '~/composables/useAnswers'
 import { useQuestionnaire } from '~/composables/useQuestionnaire'
+import { loadQuestions } from '~/composables/useQuestions'
 import { QUESTIONS } from '~/services/questions'
 
 const router = useRouter()
 const { answers, setAnswer } = useAnswers()
-const q = useQuestionnaire({ questions: QUESTIONS, answers, setAnswer })
+
+// Source des questions : WF1 (Airtable = vérité du contenu et de l'ordre),
+// avec repli sur les questions statiques si n8n est injoignable.
+const { data: loaded } = await useAsyncData('oya-questions', () => loadQuestions())
+const questions = loaded.value ?? QUESTIONS
+
+const q = useQuestionnaire({ questions, answers, setAnswer })
+
+// Remonter en haut à chaque changement de question (sinon on reste en bas
+// de l'écran précédent sur les questions longues).
+watch(
+  () => q.idx.value,
+  () => {
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' })
+  },
+)
 
 const isFirst = computed(() => q.idx.value === 0)
 
 const onNext = () => {
   const r = q.goNext()
   // Si pas de transition narrative ET marqué terminal (cas dernière Q sans transitionAfter)
+  // → capture email (W1 en a besoin) avant le submit déclenché par /analyse.
   if (!r.transitioning && r.terminal) {
-    router.push('/analyse')
+    router.push('/email')
   }
   // Si transitioning → l'overlay émet 'done' et appelle onTransitionDone
 }
@@ -38,7 +55,7 @@ const onPrev = () => {
 
 const onTransitionDone = () => {
   const r = q.onTransitionDone()
-  if (r.terminal) router.push('/analyse')
+  if (r.terminal) router.push('/email')
 }
 
 const onQuit = () => {
