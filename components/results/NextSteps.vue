@@ -3,7 +3,7 @@
  * Section dark E5 « Et maintenant ? » avec 3 cards (PDF, conseiller,
  * formations). Référence : `oya-prototype/project/results.jsx` `<NextSteps>`.
  */
-import { useRoute } from 'vue-router'
+const emit = defineEmits<{ (e: 'pdf'): void }>()
 
 const cards = [
   {
@@ -29,13 +29,10 @@ const cards = [
   },
 ] as const
 
-const route = useRoute()
-
 const onAction = (action: (typeof cards)[number]['action']) => {
   if (action === 'print') {
-    // Vue d'impression dédiée (légère) dans un nouvel onglet — pas de freeze.
-    const token = route.query.token ? `?token=${route.query.token}` : ''
-    if (typeof window !== 'undefined') window.open(`/resultats-pdf${token}`, '_blank')
+    // Génération PDF côté client (jsPDF), gérée par le parent qui a les données.
+    emit('pdf')
   } else if (action === 'formations') {
     navigateTo('/formations')
   }

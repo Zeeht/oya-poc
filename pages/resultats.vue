@@ -20,6 +20,7 @@ import NextSteps from '~/components/results/NextSteps.vue'
 import ResultsFooter from '~/components/results/ResultsFooter.vue'
 import { useResults } from '~/composables/useResults'
 import { mockResultsPayload } from '~/services/mockResults'
+import { downloadResultsPdf } from '~/services/resultsPdf'
 import type { ResultsPayload } from '~/types'
 
 const route = useRoute()
@@ -29,6 +30,10 @@ const payload = ref<ResultsPayload>(mockResultsPayload)
 // Token de session (présent quand on arrive via le lien email) → permet
 // l'envoi des résultats par email à la demande (section EmailCapture).
 const token = computed(() => (route.query.token as string | undefined) ?? '')
+
+const onDownloadPdf = () => {
+  void downloadResultsPdf(payload.value)
+}
 
 onMounted(async () => {
   const token = (route.query.token as string | undefined) ?? ''
@@ -52,7 +57,7 @@ onMounted(async () => {
     <AdvisorBand class="oya-no-print" />
     <EmailCapture :token="token" class="oya-no-print" />
     <Methodology class="oya-no-print" />
-    <NextSteps class="oya-no-print" />
+    <NextSteps class="oya-no-print" @pdf="onDownloadPdf" />
     <ResultsFooter :generated-at="payload.generatedAt" />
   </div>
 </template>
