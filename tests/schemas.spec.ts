@@ -14,56 +14,71 @@ import { mockResultsPayload } from '../server/api/_mocks/results'
 const VALID_UUID = 'a1b2c3d4-1234-4abc-8def-1234567890ab'
 
 describe('submitPayloadSchema', () => {
-  it("accepte un payload nominal", () => {
+  const base = {
+    session_id: VALID_UUID,
+    email: 'jane@example.fr',
+    consent: true,
+    timestamp_client: '2026-06-01T10:00:00.000Z',
+  }
+
+  it("accepte un payload nominal (reponses en tableau {ordre, option_index})", () => {
     const r = submitPayloadSchema.safeParse({
-      idSession: VALID_UUID,
-      email: 'jane@example.fr',
-      reponses: { 1: 'cdi', 2: 'agri', 4: ['cuisine', 'logistic'] },
+      ...base,
+      reponses: [
+        { ordre: 1, option_index: 0 },
+        { ordre: 2, option_index: 0 },
+        { ordre: 4, option_index: 1 },
+        { ordre: 4, option_index: 2 },
+      ],
     })
     expect(r.success).toBe(true)
   })
 
   it("rejette un email invalide", () => {
     const r = submitPayloadSchema.safeParse({
-      idSession: VALID_UUID,
+      ...base,
       email: 'pas-un-email',
-      reponses: { 1: 'cdi' },
+      reponses: [{ ordre: 1, option_index: 0 }],
     })
     expect(r.success).toBe(false)
   })
 
-  it("rejette un idSession non-UUID", () => {
+  it("rejette un session_id non-UUID", () => {
     const r = submitPayloadSchema.safeParse({
-      idSession: 'pas-un-uuid',
-      email: 'jane@example.fr',
-      reponses: { 1: 'cdi' },
+      ...base,
+      session_id: 'pas-un-uuid',
+      reponses: [{ ordre: 1, option_index: 0 }],
     })
     expect(r.success).toBe(false)
   })
 
-  it("rejette un objet de réponses vide", () => {
+  it("rejette un tableau de réponses vide", () => {
+    const r = submitPayloadSchema.safeParse({ ...base, reponses: [] })
+    expect(r.success).toBe(false)
+  })
+
+  it("rejette un option_index négatif", () => {
     const r = submitPayloadSchema.safeParse({
-      idSession: VALID_UUID,
-      email: 'jane@example.fr',
-      reponses: {},
+      ...base,
+      reponses: [{ ordre: 1, option_index: -1 }],
     })
     expect(r.success).toBe(false)
   })
 
-  it("rejette un tableau multi vide", () => {
+  it("rejette une réponse sans ordre", () => {
     const r = submitPayloadSchema.safeParse({
-      idSession: VALID_UUID,
-      email: 'jane@example.fr',
-      reponses: { 4: [] },
+      ...base,
+      reponses: [{ option_index: 0 }],
     })
     expect(r.success).toBe(false)
   })
 
-  it("rejette une clé non numérique", () => {
+  it("rejette consent absent", () => {
     const r = submitPayloadSchema.safeParse({
-      idSession: VALID_UUID,
+      session_id: VALID_UUID,
       email: 'jane@example.fr',
-      reponses: { 'q-pas-num': 'cdi' },
+      timestamp_client: '2026-06-01T10:00:00.000Z',
+      reponses: [{ ordre: 1, option_index: 0 }],
     })
     expect(r.success).toBe(false)
   })

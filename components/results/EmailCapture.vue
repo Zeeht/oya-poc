@@ -8,20 +8,43 @@
 import { ref } from 'vue'
 import EmailCaptureForm from './EmailCaptureForm.vue'
 import EmailCaptureSuccess from './EmailCaptureSuccess.vue'
+import { sendResultsByEmail } from '~/services/n8n'
+
+const props = defineProps<{
+  /** Token de la session courante (présent si on vient du lien email). */
+  token?: string
+}>()
 
 const submittedEmail = ref('')
 const error = ref('')
+const sending = ref(false)
 
-const onSubmit = (email: string) => {
+const onSubmit = async (email: string) => {
   if (!email) {
     error.value = 'Merci de saisir une adresse email valide.'
     return
   }
   error.value = ''
-  submittedEmail.value = email
-  // POC : on ne push pas vers n8n ici — WF2 a déjà traité l'email dans le
-  // parcours nominal. Cette zone est un fallback UX si l'utilisateur arrive
-  // directement sur la page résultats sans le lien email.
+
+  // Sans token (mode démo, arrivée directe sans lien email) : on ne peut pas
+  // relier l'envoi à un diagnostic → confirmation visuelle sans appel réseau.
+  if (!props.token) {
+    submittedEmail.value = email
+    return
+  }
+
+  sending.value = true
+  const res = await sendResultsByEmail(props.token, email)
+  sending.value = false
+
+  if (res.ok) {
+    submittedEmail.value = email
+  } else {
+    error.value =
+      res.status === 0
+        ? 'Connexion impossible. Réessayez dans un instant.'
+        : "L'envoi a échoué. Vérifiez l'adresse et réessayez."
+  }
 }
 </script>
 

@@ -8,6 +8,6 @@ export type {
 } from './Question'
 export type { Skill, SkillType } from './Skill'
 export type { Job, JobSkill, JobMarketStatus, JobQualifLevel } from './Job'
-export type { AnswerValue, AnswersMap, SubmitPayload } from './Answer'
+export type { AnswerValue, AnswersMap, SubmitPayload, ReponseItem } from './Answer'
 export type { Persona } from './Persona'
 export type { ResultsPayload, ResultsFilter, MetierResult, MetierIconKind } from './ResultsPayload'

@@ -19,7 +19,7 @@ export default defineEventHandler(async (event) => {
     return { status: 'deleted' }
   }
 
-  const url = `${config.n8nWebhookBaseUrl}/oya/purge`
+  const url = `${config.n8nWebhookBaseUrl}/oya-purge`
   try {
     return await $fetch<{ status: 'deleted' }>(url, {
       method: 'POST',

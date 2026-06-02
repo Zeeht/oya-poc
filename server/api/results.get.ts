@@ -1,14 +1,20 @@
 /**
- * GET /api/results?token=... — proxy vers n8n WF3.
- * Statuts métier (cf. specs Notion WF3) :
- *   - 200 : résultats (ResultsPayload validé Zod)
- *   - 403 : opt-in pas confirmé
- *   - 404 : token inconnu
- *   - 410 : lien expiré (purge_date dépassée)
+ * GET /api/results?token=... — proxy + adaptateur W3 → contrat front (E5).
+ *
+ * W3 renvoie le contrat « riche » SANS `iconKind` (donnée de présentation).
+ * Ce handler :
+ *   1. valide le payload W3 (`w3ResultsSchema`),
+ *   2. dérive `iconKind` depuis `family` et normalise `strengths`,
+ *   3. revalide contre le contrat front (`resultsPayloadSchema`).
+ *
+ * Statuts métier propagés depuis n8n :
+ *   - 200 : résultats · 403 : opt-in non confirmé · 404 : token inconnu / pas de résultat
+ *   - 410 : lien expiré (si W3 l'émet)
  */
-import { defineEventHandler, getQuery, createError, sendError } from 'h3'
+import { defineEventHandler, getQuery, createError } from 'h3'
 import { z } from 'zod'
-import { resultsPayloadSchema } from '~/services/schemas'
+import { resultsPayloadSchema, w3ResultsSchema } from '~/services/schemas'
+import { familyToIcon } from '~/utils/familyToIcon'
 import { mockResultsPayload } from './_mocks/results'
 
 const querySchema = z.object({ token: z.string().uuid() })
@@ -27,25 +33,45 @@ export default defineEventHandler(async (event) => {
     return mockResultsPayload
   }
 
-  const url = `${config.n8nWebhookBaseUrl}/oya/results?token=${encodeURIComponent(parsed.data.token)}`
+  const url = `${config.n8nWebhookBaseUrl}/oya-results?token=${encodeURIComponent(parsed.data.token)}`
+
+  let upstream: unknown
   try {
-    const upstream = await $fetch<unknown>(url, {
-      method: 'GET',
-      // n8n peut renvoyer 403/404/410 avec body — on les laisse remonter
-      ignoreResponseError: true,
-    })
-    const valid = resultsPayloadSchema.safeParse(upstream)
-    if (!valid.success) {
-      throw createError({ statusCode: 502, statusMessage: 'Réponse n8n invalide' })
-    }
-    return valid.data
-  } catch (err) {
-    if (err instanceof Error && 'statusCode' in err) {
-      return sendError(event, err as Parameters<typeof sendError>[1])
+    upstream = await $fetch<unknown>(url, { method: 'GET' })
+  } catch (err: unknown) {
+    // Propager le statut métier de n8n (403/404/410) pour que le front branche.
+    const status =
+      (err as { statusCode?: number; response?: { status?: number } })?.statusCode ??
+      (err as { response?: { status?: number } })?.response?.status
+    if (typeof status === 'number' && status >= 400 && status < 500) {
+      throw createError({ statusCode: status, statusMessage: 'Résultat indisponible' })
     }
     throw createError({
       statusCode: 502,
       statusMessage: err instanceof Error ? err.message : 'Erreur n8n',
     })
   }
+
+  const w3 = w3ResultsSchema.safeParse(upstream)
+  if (!w3.success) {
+    throw createError({ statusCode: 502, statusMessage: 'Réponse W3 invalide' })
+  }
+
+  // Adaptation W3 → contrat front : injection de iconKind + strengths par défaut.
+  const frontPayload = {
+    generatedAt: w3.data.generatedAt,
+    filters: w3.data.filters,
+    narration: w3.data.narration,
+    metiers: w3.data.metiers.map((m) => ({
+      ...m,
+      iconKind: familyToIcon(m.family),
+      strengths: m.strengths ?? [],
+    })),
+  }
+
+  const valid = resultsPayloadSchema.safeParse(frontPayload)
+  if (!valid.success) {
+    throw createError({ statusCode: 502, statusMessage: 'Adaptation résultats invalide' })
+  }
+  return valid.data
 })

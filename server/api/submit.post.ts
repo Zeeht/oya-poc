@@ -7,7 +7,6 @@
  */
 import { defineEventHandler, readBody, createError } from 'h3'
 import { submitPayloadSchema } from '~/services/schemas'
-import { uuidv4 } from '~/utils/uuid'
 
 export default defineEventHandler(async (event) => {
   const body = await readBody(event)
@@ -26,12 +25,17 @@ export default defineEventHandler(async (event) => {
   const config = useRuntimeConfig(event)
 
   if (config.public.useN8nMocks) {
-    // Mode mock — pas d'appel réseau, on simule un token de session.
-    return { status: 'ok', token: uuidv4() }
+    // Mode mock — pas d'appel réseau. On imite la VRAIE réponse de W1 :
+    // { status, session_id, redirect } — aucun token (il part par email).
+    return {
+      status: 'ok',
+      session_id: parsed.data.session_id,
+      redirect: '/verifiez-email',
+    }
   }
 
   // Relais vers n8n — la clé/URL ne fuit jamais côté client (runtimeConfig privé).
-  const url = `${config.n8nWebhookBaseUrl}/oya/submit`
+  const url = `${config.n8nWebhookBaseUrl}/oya-submit`
   try {
     const upstream = await $fetch<{ status: 'ok'; token: string }>(url, {
       method: 'POST',

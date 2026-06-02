@@ -14,7 +14,8 @@ export type ApiResult<T> =
 
 interface SubmitOk {
   status: 'ok'
-  token: string
+  /** W1 le renvoie mais le front n'en a pas besoin : le token part par email. */
+  session_id?: string
 }
 
 export const submitQuestionnaire = async (
@@ -40,10 +41,11 @@ export const submitQuestionnaire = async (
     if (!res.ok) {
       return { ok: false, status: res.status, message: json.message ?? `HTTP ${res.status}` }
     }
-    if (json.status !== 'ok' || typeof json.token !== 'string') {
+    // W1 renvoie { status:'ok', session_id, redirect } — aucun token attendu ici.
+    if (json.status !== 'ok') {
       return { ok: false, status: 502, message: 'Réponse serveur inattendue' }
     }
-    return { ok: true, data: { status: 'ok', token: json.token } }
+    return { ok: true, data: { status: 'ok', session_id: json.session_id } }
   } catch (err) {
     return {
       ok: false,
@@ -68,6 +70,38 @@ export const requestPurge = async (token: string): Promise<ApiResult<{ status: '
       return { ok: false, status: 502, message: 'Réponse serveur inattendue' }
     }
     return { ok: true, data: { status: 'deleted' } }
+  } catch (err) {
+    return {
+      ok: false,
+      status: 0,
+      message: err instanceof Error ? err.message : 'Erreur réseau',
+    }
+  }
+}
+
+/**
+ * Envoie les résultats par email à la demande (bouton de la page résultats).
+ * Relais vers n8n W8 via `/api/send-results`. `token` identifie la session
+ * (donc le diagnostic) ; `email` est l'adresse de destination saisie.
+ */
+export const sendResultsByEmail = async (
+  token: string,
+  email: string,
+): Promise<ApiResult<{ status: 'sent' }>> => {
+  try {
+    const res = await fetch('/api/send-results', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token, email }),
+    })
+    const json = (await res.json()) as { status?: string; message?: string }
+    if (!res.ok) {
+      return { ok: false, status: res.status, message: json.message ?? `HTTP ${res.status}` }
+    }
+    if (json.status !== 'sent') {
+      return { ok: false, status: 502, message: 'Réponse serveur inattendue' }
+    }
+    return { ok: true, data: { status: 'sent' } }
   } catch (err) {
     return {
       ok: false,

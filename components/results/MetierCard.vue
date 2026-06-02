@@ -106,7 +106,7 @@ const cardStyle = computed(() => ({
     </div>
 
     <!-- Strengths -->
-    <div style="margin-top: 22px">
+    <div v-if="m.strengths.length" style="margin-top: 22px">
       <div
         class="font-sans font-semibold uppercase inline-flex items-center"
         style="
@@ -138,7 +138,7 @@ const cardStyle = computed(() => ({
     </div>
 
     <!-- Gaps -->
-    <div style="margin-top: 18px">
+    <div v-if="m.gaps.length" style="margin-top: 18px">
       <div
         class="font-sans font-semibold uppercase inline-flex items-center"
         style="
@@ -181,6 +181,7 @@ const cardStyle = computed(() => ({
         </template>
       </HandButton>
       <a
+        v-if="m.formationsHint"
         href="#formations"
         class="font-sans font-medium no-underline"
         style="

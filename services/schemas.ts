@@ -13,20 +13,49 @@ import { z } from 'zod'
 /*  Soumission questionnaire (POST /api/submit → n8n WF2)              */
 /* ------------------------------------------------------------------ */
 
-/** Une réponse peut être un id (single), un tableau d'ids (multi) ou un nombre (scale) */
-const answerValueSchema = z.union([z.string().min(1), z.array(z.string().min(1)).min(1), z.number()])
+/**
+ * Une réponse atomique telle que W1 la lit : { ordre, option_index }.
+ * `reponses` est un TABLEAU (une entrée par option cochée), PAS une map —
+ * contrat dicté par le workflow n8n W1 (testé). La conversion depuis
+ * l'AnswersMap front est faite par `utils/buildSubmitPayload.ts`.
+ */
+const reponseItemSchema = z.object({
+  ordre: z.number().int().positive(),
+  option_index: z.number().int().min(0),
+})
 
 export const submitPayloadSchema = z.object({
-  idSession: z.string().uuid(),
+  session_id: z.string().uuid(),
   email: z.string().email().max(254),
-  // Map<questionId, AnswerValue>. Les clés sont des nombres sérialisés.
-  reponses: z.record(z.string().regex(/^\d+$/), answerValueSchema).refine(
-    (r) => Object.keys(r).length > 0,
-    { message: 'Au moins une réponse est requise' },
-  ),
+  consent: z.boolean(),
+  timestamp_client: z.string().datetime({ offset: true }).or(z.string()),
+  reponses: z.array(reponseItemSchema).min(1, 'Au moins une réponse est requise'),
 })
 
 export type SubmitPayloadValid = z.infer<typeof submitPayloadSchema>
+
+/* ------------------------------------------------------------------ */
+/*  Questions (GET /api/questions → n8n WF1 /oya-questions)            */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Contrat WF1 : payload minimal et ordonné (tags/effects strippés côté n8n).
+ * `type` reste un string libre (valeur Airtable) — la coercition vers
+ * QuestionType + l'enrichissement iconKind/section se font à la jointure
+ * locale (cf. `composables/useQuestions.ts`).
+ */
+export const wf1QuestionSchema = z.object({
+  ordre: z.number().int().positive(),
+  texte_question: z.string(),
+  type: z.string(),
+  options: z.array(z.object({ label: z.string() })),
+})
+
+export const wf1QuestionsResponseSchema = z.object({
+  questions: z.array(wf1QuestionSchema),
+})
+
+export type Wf1Question = z.infer<typeof wf1QuestionSchema>
 
 /* ------------------------------------------------------------------ */
 /*  Résultats (GET /api/results → n8n WF3)                             */
@@ -45,12 +74,14 @@ const metierResultSchema = z.object({
     kind: marketKindSchema,
     label: z.string().min(1),
   }),
-  description: z.string().min(1),
-  strengths: z.array(z.string()).min(0),
-  gaps: z.array(z.string()).min(0),
-  formationsHint: z.string().min(1),
+  description: z.string(),
+  strengths: z.array(z.string()),
+  // `gaps`/`formationsHint` peuvent être vides (rang 2/3, métier sans formation).
+  gaps: z.array(z.string()),
+  formationsHint: z.string(),
 })
 
+/** Contrat front (E5). `iconKind` est dérivé côté serveur depuis `family`. */
 export const resultsPayloadSchema = z.object({
   generatedAt: z.string().datetime({ offset: true }).or(z.string()),
   filters: z.array(z.string()),
@@ -59,6 +90,32 @@ export const resultsPayloadSchema = z.object({
 })
 
 export type ResultsPayloadValid = z.infer<typeof resultsPayloadSchema>
+
+/**
+ * Contrat brut renvoyé par W3 (`/oya-results`) : identique au front MAIS
+ * SANS `iconKind` (déduit du `family` par `server/api/results.get.ts`).
+ * Tolérant : `market.kind` accepte les 3 valeurs réellement émises par W3.
+ */
+const w3MetierSchema = z.object({
+  rank: z.number().int().min(1).max(3),
+  score: z.number().int().min(0).max(100),
+  title: z.string().min(1),
+  family: z.string(),
+  market: z.object({ kind: marketKindSchema, label: z.string() }),
+  description: z.string(),
+  gaps: z.array(z.string()),
+  formationsHint: z.string(),
+  strengths: z.array(z.string()).optional(),
+})
+
+export const w3ResultsSchema = z.object({
+  generatedAt: z.string(),
+  filters: z.array(z.string()),
+  narration: z.string().optional(),
+  metiers: z.array(w3MetierSchema).min(1).max(3),
+})
+
+export type W3Results = z.infer<typeof w3ResultsSchema>
 
 /* ------------------------------------------------------------------ */
 /*  Purge (POST /api/purge → n8n WF5)                                  */
@@ -74,9 +131,16 @@ export type PurgePayloadValid = z.infer<typeof purgePayloadSchema>
 /*  Réponses serveur génériques                                        */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Réponse de W1 au submit. ⚠️ W1 ne renvoie PAS de token au navigateur :
+ * le token de session part par EMAIL (lien double opt-in). Le front se
+ * contente de `status: 'ok'` pour rediriger vers « vérifiez votre email ».
+ * `session_id` et `redirect` sont renvoyés par W1 mais optionnels côté front.
+ */
 export const submitResponseSchema = z.object({
   status: z.literal('ok'),
-  token: z.string().uuid(),
+  session_id: z.string().optional(),
+  redirect: z.string().optional(),
 })
 
 export const purgeResponseSchema = z.object({
@@ -93,3 +157,32 @@ export const errorResponseSchema = z.object({
 /* ------------------------------------------------------------------ */
 
 export const emailSchema = z.string().trim().email().max(254)
+
+/* ------------------------------------------------------------------ */
+/*  Confirmation opt-in pilotée par le front (E → /api/confirm → W4)   */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Réponse de W4 (confirmation double opt-in), désormais en JSON simple :
+ * le front lit ce statut et redirige lui-même (plus de redirect n8n).
+ *   - confirmed : opt-in validé (ou déjà confirmé) → page résultats
+ *   - expired   : lien > 24h → page lien expiré
+ *   - invalid   : token inconnu → page lien invalide
+ */
+export const confirmResponseSchema = z.object({
+  status: z.enum(['confirmed', 'expired', 'invalid']),
+})
+
+export type ConfirmStatus = z.infer<typeof confirmResponseSchema>['status']
+
+/* ------------------------------------------------------------------ */
+/*  Envoi des résultats par email à la demande (E5 → n8n W8)           */
+/* ------------------------------------------------------------------ */
+
+/** Demande d'envoi des résultats par email depuis la page résultats. */
+export const sendResultsPayloadSchema = z.object({
+  token: z.string().uuid(),
+  email: emailSchema,
+})
+
+export type SendResultsPayloadValid = z.infer<typeof sendResultsPayloadSchema>
