@@ -29,7 +29,8 @@ export default defineEventHandler(async (event) => {
 
   const url = `${config.n8nWebhookBaseUrl}/oya-questions`
   try {
-    const upstream = await $fetch<unknown>(url, { method: 'GET' })
+    // Lecture idempotente → retry réseau/timeout/5xx (RETRY_READ).
+    const upstream = await fetchWithRetry<unknown>(url, { method: 'GET', timeout: 8000 }, RETRY_READ)
     const valid = wf1QuestionsResponseSchema.safeParse(upstream)
     if (!valid.success) {
       throw createError({ statusCode: 502, statusMessage: 'Réponse WF1 invalide' })

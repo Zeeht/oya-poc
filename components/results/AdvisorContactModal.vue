@@ -1,8 +1,9 @@
 <script setup lang="ts">
 /**
  * Modal « Parler à un conseiller » — lead ACTIF (la personne demande à être
- * recontactée). Capture nom + (email et/ou téléphone) + message, avec un
- * consentement RGPD explicite obligatoire. Envoie via `submitLead`. V0.5.
+ * recontactée). Capture nom + email (requis) + téléphone (optionnel) + message,
+ * avec un consentement RGPD explicite obligatoire. Envoie via `submitLead`.
+ * MAJ 03/06 : email obligatoire (rattachement RGPD du lead côté n8n W9). V0.6.
  */
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { submitLead } from '~/services/n8n'
@@ -25,13 +26,14 @@ const sending = ref(false)
 const submitted = ref(false)
 
 // Bouton actif seulement si le lead est exploitable et consenti.
+// MAJ 03/06 : email obligatoire (le téléphone est un complément facultatif).
 const canSubmit = computed(
-  () => nom.value.trim() !== '' && (email.value.trim() !== '' || telephone.value.trim() !== '') && consent.value,
+  () => nom.value.trim() !== '' && email.value.trim() !== '' && consent.value,
 )
 
 const onSubmit = async () => {
   if (!canSubmit.value) {
-    error.value = 'Indiquez votre nom, un moyen de contact, et acceptez d’être recontacté.'
+    error.value = 'Indiquez votre nom, votre email, et acceptez d’être recontacté·e.'
     return
   }
   error.value = ''
@@ -41,7 +43,7 @@ const onSubmit = async () => {
   const res = await submitLead({
     kind: 'advisor',
     nom: nom.value.trim(),
-    email: email.value.trim() || undefined,
+    email: email.value.trim(),
     telephone: telephone.value.trim() || undefined,
     message: fullMessage || undefined,
     consent: true,
@@ -104,8 +106,8 @@ const inputStyle =
           Être recontacté·e
         </h3>
         <p class="text-muted text-center" style="margin-top: 10px; font-size: 14px; line-height: 1.55">
-          Un conseiller vous rappelle pour affiner vos pistes. Renseignez au moins un moyen de
-          contact.
+          Un conseiller vous rappelle pour affiner vos pistes. Votre email permet d’être
+          recontacté·e (le téléphone est facultatif).
         </p>
 
         <form style="margin-top: 20px; text-align: left" @submit.prevent="onSubmit">
@@ -114,11 +116,11 @@ const inputStyle =
             <input v-model="nom" type="text" :style="inputStyle" autocomplete="name" />
           </label>
           <label class="font-sans text-night" style="display: block; margin-top: 14px; font-size: 13px; font-weight: 600">
-            Email
+            Email *
             <input v-model="email" type="email" :style="inputStyle" autocomplete="email" placeholder="vous@exemple.fr" />
           </label>
           <label class="font-sans text-night" style="display: block; margin-top: 14px; font-size: 13px; font-weight: 600">
-            Téléphone
+            Téléphone (optionnel)
             <input v-model="telephone" type="tel" :style="inputStyle" autocomplete="tel" placeholder="06 12 34 56 78" />
           </label>
           <label class="font-sans text-night" style="display: block; margin-top: 14px; font-size: 13px; font-weight: 600">

@@ -23,9 +23,14 @@ export default defineEventHandler(async (): Promise<{ formations: Formation[] }>
   }
 
   try {
-    const res = await $fetch<{ records: Array<{ id: string; fields: Record<string, unknown> }> }>(
+    // Lecture Airtable idempotente → retry réseau/timeout/5xx (RETRY_READ)
+    // avant de retomber sur le repli statique du catch.
+    const res = await fetchWithRetry<{
+      records: Array<{ id: string; fields: Record<string, unknown> }>
+    }>(
       `https://api.airtable.com/v0/${baseId}/${TABLE_ID}`,
-      { headers: { Authorization: `Bearer ${apiKey}` } },
+      { headers: { Authorization: `Bearer ${apiKey}` }, timeout: 8000 },
+      RETRY_READ,
     )
     const formations: Formation[] = res.records.map((r) => {
       const f = r.fields

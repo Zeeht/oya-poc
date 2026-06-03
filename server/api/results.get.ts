@@ -37,7 +37,9 @@ export default defineEventHandler(async (event) => {
 
   let upstream: unknown
   try {
-    upstream = await $fetch<unknown>(url, { method: 'GET' })
+    // Lecture idempotente → retry réseau/timeout/5xx (RETRY_READ). Les 4xx
+    // métier (403/404/410) ne sont PAS retentés et tombent dans le catch.
+    upstream = await fetchWithRetry<unknown>(url, { method: 'GET', timeout: 8000 }, RETRY_READ)
   } catch (err: unknown) {
     // Propager le statut métier de n8n (403/404/410) pour que le front branche.
     const status =

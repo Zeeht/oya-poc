@@ -28,7 +28,9 @@ export default defineEventHandler(async (event) => {
 
   const url = `${config.n8nWebhookBaseUrl}/oya-purge?token=${encodeURIComponent(parsed.data.token)}`
   try {
-    const upstream = await $fetch<unknown>(url, { method: 'GET' })
+    // Anonymisation idempotente (rejouer = no-op) → retry réseau/timeout/5xx
+    // (RETRY_READ) : on veut maximiser la réussite du droit à l'oubli.
+    const upstream = await fetchWithRetry<unknown>(url, { method: 'GET', timeout: 8000 }, RETRY_READ)
     const valid = w5Schema.safeParse(upstream)
     if (!valid.success) {
       throw createError({ statusCode: 502, statusMessage: 'Réponse W5 invalide' })

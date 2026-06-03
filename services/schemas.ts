@@ -180,8 +180,12 @@ export type SendResultsPayloadValid = z.infer<typeof sendResultsPayloadSchema>
 /**
  * Leads « actifs » : la personne DEMANDE explicitement quelque chose, avec un
  * consentement RGPD obligatoire. Deux variantes (relayées vers n8n `/oya-lead`) :
- *   - `advisor`    : être rappelée par un conseiller (nom + email OU téléphone).
+ *   - `advisor`    : être rappelée par un conseiller (nom + email requis ; téléphone optionnel).
  *   - `formations` : recevoir par email les infos d'une formation (email requis).
+ *
+ * MAJ 03/06/2026 : `email` est désormais OBLIGATOIRE sur `advisor` (avant : email
+ * OU téléphone). Raison : n8n W9 rattache chaque lead à un compte par email pour
+ * la purge RGPD. `telephone` reste un complément facultatif.
  * CE19.1 (règle métier paramétrée).
  *
  * NB : les leads « passifs » (kind=questionnaire) ne passent PAS par ici — ils
@@ -190,7 +194,7 @@ export type SendResultsPayloadValid = z.infer<typeof sendResultsPayloadSchema>
 const advisorLeadSchema = z.object({
   kind: z.literal('advisor'),
   nom: z.string().trim().min(1, 'Merci d’indiquer votre nom.').max(120),
-  email: emailSchema.optional(),
+  email: emailSchema, // requis (MAJ 03/06) : rattachement RGPD du lead au compte
   telephone: z.string().trim().min(6, 'Numéro trop court.').max(30).optional(),
   message: z.string().max(2000).optional(),
   consent: z.literal(true),
@@ -204,17 +208,12 @@ const formationLeadSchema = z.object({
   consent: z.literal(true),
 })
 
-export const leadPayloadSchema = z
-  .discriminatedUnion('kind', [advisorLeadSchema, formationLeadSchema])
-  .superRefine((d, ctx) => {
-    // advisor : au moins un moyen de recontact, sinon le lead est inexploitable.
-    if (d.kind === 'advisor' && !d.email && !d.telephone) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['email'],
-        message: 'Indiquez au moins un email ou un téléphone pour être recontacté.',
-      })
-    }
-  })
+// MAJ 03/06 : email obligatoire sur les deux variantes → le superRefine
+// « email OU téléphone » n'est plus nécessaire (la validation est portée par
+// les schémas eux-mêmes). Union discriminée directe.
+export const leadPayloadSchema = z.discriminatedUnion('kind', [
+  advisorLeadSchema,
+  formationLeadSchema,
+])
 
 export type LeadPayloadValid = z.infer<typeof leadPayloadSchema>

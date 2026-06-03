@@ -54,11 +54,20 @@ export default defineEventHandler(async (event) => {
   // Relais vers n8n — la clé/URL ne fuit jamais côté client (runtimeConfig privé).
   const url = `${config.n8nWebhookBaseUrl}/oya-submit`
   try {
-    const upstream = await $fetch<{ status: 'ok'; token: string }>(url, {
-      method: 'POST',
-      body: parsed.data,
-      headers: { 'X-OYA-Origin': config.public.frontBaseUrl },
-    })
+    // Écriture à effet de bord (crée un diagnostic + envoie l'email opt-in).
+    // `timeout` borne l'attente (W1 inclut le LLM ; budget UX ~12s). On NE
+    // retente QUE si la requête n'a jamais atteint n8n (RETRY_WRITE_SAFE) —
+    // jamais sur timeout/5xx, pour ne pas créer de diagnostic/email en double.
+    const upstream = await fetchWithRetry<{ status: 'ok'; token: string }>(
+      url,
+      {
+        method: 'POST',
+        body: parsed.data,
+        headers: { 'X-OYA-Origin': config.public.frontBaseUrl },
+        timeout: 11000,
+      },
+      RETRY_WRITE_SAFE,
+    )
     return upstream
   } catch (err) {
     throw createError({

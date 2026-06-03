@@ -27,7 +27,14 @@ export default defineEventHandler(async (event) => {
 
   const url = `${config.n8nWebhookBaseUrl}/oya-confirm?token=${encodeURIComponent(parsed.data.token)}`
   try {
-    const upstream = await $fetch<unknown>(url, { method: 'GET' })
+    // GET mais à effets de bord (W4 crée le lead `questionnaire` + envoie l'email
+    // résultats). Donc retry conservateur (RETRY_WRITE_SAFE) : on ne rejoue que si
+    // la connexion n'a jamais été établie, jamais sur timeout → pas de double email.
+    const upstream = await fetchWithRetry<unknown>(
+      url,
+      { method: 'GET', timeout: 8000 },
+      RETRY_WRITE_SAFE,
+    )
     const valid = confirmResponseSchema.safeParse(upstream)
     if (!valid.success) {
       throw createError({ statusCode: 502, statusMessage: 'Réponse W4 invalide' })

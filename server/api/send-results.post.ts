@@ -29,11 +29,18 @@ export default defineEventHandler(async (event) => {
 
   const url = `${config.n8nWebhookBaseUrl}/oya-send-results`
   try {
-    return await $fetch<{ status: 'sent' }>(url, {
-      method: 'POST',
-      body: parsed.data,
-      headers: { 'X-OYA-Origin': config.public.frontBaseUrl },
-    })
+    // Écriture (envoie un email). Retry uniquement « connexion jamais établie »
+    // (RETRY_WRITE_SAFE) pour éviter un double envoi sur timeout/5xx.
+    return await fetchWithRetry<{ status: 'sent' }>(
+      url,
+      {
+        method: 'POST',
+        body: parsed.data,
+        headers: { 'X-OYA-Origin': config.public.frontBaseUrl },
+        timeout: 8000,
+      },
+      RETRY_WRITE_SAFE,
+    )
   } catch (err) {
     throw createError({
       statusCode: 502,

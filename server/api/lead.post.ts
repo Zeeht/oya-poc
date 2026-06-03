@@ -29,11 +29,18 @@ export default defineEventHandler(async (event) => {
 
   const url = `${config.n8nWebhookBaseUrl}/oya-lead`
   try {
-    return await $fetch<{ ok: true }>(url, {
-      method: 'POST',
-      body: parsed.data,
-      headers: { 'X-OYA-Origin': config.public.frontBaseUrl },
-    })
+    // Écriture (crée un lead). Retry uniquement « connexion jamais établie »
+    // (RETRY_WRITE_SAFE) pour éviter un lead en double sur timeout/5xx.
+    return await fetchWithRetry<{ ok: true }>(
+      url,
+      {
+        method: 'POST',
+        body: parsed.data,
+        headers: { 'X-OYA-Origin': config.public.frontBaseUrl },
+        timeout: 8000,
+      },
+      RETRY_WRITE_SAFE,
+    )
   } catch (err) {
     throw createError({
       statusCode: 502,
