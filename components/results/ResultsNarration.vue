@@ -32,9 +32,10 @@ const renderMd = (md: string): string =>
       if (/^(-{3,}|\*{3,}|_{3,})$/.test(b)) return '<hr>'
       const h = b.match(/^(#{1,6})\s+(.*)$/)
       if (h) {
-        const level = h[1].length
+        // noUncheckedIndexedAccess : les groupes peuvent être undefined côté types.
+        const level = (h[1] ?? '').length
         const tag = level <= 1 ? 'h3' : 'h4'
-        return `<${tag}>${inline(h[2])}</${tag}>`
+        return `<${tag}>${inline(h[2] ?? '')}</${tag}>`
       }
       return `<p>${inline(b).replace(/\n/g, '<br>')}</p>`
     })
