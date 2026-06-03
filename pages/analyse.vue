@@ -3,12 +3,13 @@
  * Page E4 — Loading / Scoring + SUBMIT RÉEL.
  *
  * Déclenche la soumission vers W1 (via /api/submit) pendant qu'une animation
- * de progression tourne. Quand le submit aboutit ET que l'animation a tourné
- * un minimum, on redirige :
+ * ADAPTATIVE tourne : la fleur (SproutCircle) pousse vers un plafond pendant
+ * l'attente, puis ACHÈVE sa floraison (→100%) dès que le submit répond, marque
+ * une courte pause sur la fleur éclose, et seulement là on redirige :
  *   - mode mock (`useN8nMocks`) → /resultats (démo des fixtures, pour Boris)
  *   - mode réel               → /verifiez-email (le vrai parcours est email-gated)
- * En cas d'échec → ErrorState avec retry. Contenu central délégué à
- * `<LoadingContent>` pour rester < 200 lignes.
+ * Avantage : la fleur va toujours jusqu'au bout, quelle que soit la latence réelle
+ * (submit rapide ~2-3s comme lent). En cas d'échec → ErrorState avec retry.
  */
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
@@ -33,7 +34,14 @@ const STEPS = [
   'Génération de vos recommandations personnalisées…',
 ] as const
 
-const MIN_ANIMATION_MS = 4_000
+// --- Réglages purement esthétiques (animation) ----------------------------
+const CEILING = 90 //          % atteint pendant l'attente (jamais 100 avant le submit)
+const APPROACH_MS = 5200 //    durée pour s'approcher du plafond (ease-out, décélère)
+const BLOOM_MS = 750 //        floraison CEILING→100 quand le submit est OK
+const HOLD_MS = 750 //         pause sur la fleur éclose avant de naviguer
+const MIN_VISIBLE_MS = 2200 // anti-flash si le submit est ultra-rapide
+const LONG_WAIT_MS = 9000 //   message "encore un instant" si le submit traîne
+const STEP_MS = 2200
 
 const pct = ref(0)
 const stepIdx = ref(0)
@@ -41,58 +49,59 @@ const longWait = ref(false)
 const error = ref(false)
 const errorMessage = ref('')
 
-let progressTimer: ReturnType<typeof setInterval> | null = null
+let rafId: ReturnType<typeof requestAnimationFrame> | null = null
 let stepTimer: ReturnType<typeof setInterval> | null = null
 let longWaitTimer: ReturnType<typeof setTimeout> | null = null
+let holdTimer: ReturnType<typeof setTimeout> | null = null
 
-let submitDoneOk = false
-let animationDone = false
+let startTs = 0
+let bloomStartTs = 0 // 0 = phase "approche" ; >0 = phase "floraison" en cours
+let bloomFromPct = 0
 let navigated = false
 
-/** Redirige une seule fois, quand submit OK ET animation minimale écoulée. */
-const maybeProceed = () => {
-  if (navigated || !submitDoneOk || !animationDone) return
+const easeOut = (t: number): number => 1 - Math.pow(1 - t, 3)
+
+/** Navigue une seule fois, après floraison complète + pause. */
+const proceed = () => {
+  if (navigated) return
   navigated = true
   stop()
   clear() // purge email + sessionId du localStorage après succès
-  const target = config.public.useN8nMocks ? '/resultats' : '/verifiez-email'
-  router.push(target)
+  router.push(config.public.useN8nMocks ? '/resultats' : '/verifiez-email')
 }
 
-const startSimulation = () => {
-  pct.value = 0
-  stepIdx.value = 0
-  longWait.value = false
-  error.value = false
-  errorMessage.value = ''
-  animationDone = false
+/** Appelé quand la fleur atteint 100% : pause puis navigation (avec anti-flash). */
+const finishBloom = () => {
+  pct.value = 100
+  if (holdTimer || navigated) return
+  const elapsed = performance.now() - startTs
+  const delay = Math.max(HOLD_MS, MIN_VISIBLE_MS - elapsed)
+  holdTimer = setTimeout(proceed, delay)
+}
 
-  const total = 10_000
-  const tickMs = 80
-  let elapsed = 0
-  progressTimer = setInterval(() => {
-    elapsed += tickMs
-    const p = Math.min(100, Math.round((elapsed / total) * 100))
-    pct.value = p
-    if (p >= 100 && progressTimer) {
-      clearInterval(progressTimer)
-      progressTimer = null
+const tick = (now: number) => {
+  if (bloomStartTs === 0) {
+    // Phase approche : monte vers CEILING en décélérant, puis tient le plafond.
+    const t = Math.min(1, (now - startTs) / APPROACH_MS)
+    pct.value = Math.round(CEILING * easeOut(t))
+    rafId = requestAnimationFrame(tick)
+  } else {
+    // Phase floraison : bloomFromPct → 100, la fleur achève sa pousse.
+    const t = Math.min(1, (now - bloomStartTs) / BLOOM_MS)
+    pct.value = Math.round(bloomFromPct + (100 - bloomFromPct) * easeOut(t))
+    if (t >= 1) {
+      finishBloom()
+      return
     }
-  }, tickMs)
+    rafId = requestAnimationFrame(tick)
+  }
+}
 
-  stepTimer = setInterval(() => {
-    stepIdx.value = Math.min(stepIdx.value + 1, STEPS.length)
-  }, 2500)
-
-  // L'animation est "terminée" au bout du temps minimum (UX), pas besoin d'aller à 100%.
-  setTimeout(() => {
-    animationDone = true
-    maybeProceed()
-  }, MIN_ANIMATION_MS)
-
-  longWaitTimer = setTimeout(() => {
-    if (!navigated && !error.value) longWait.value = true
-  }, 20_000)
+/** Le submit a réussi → déclenche la floraison finale depuis le pct courant. */
+const triggerBloom = () => {
+  if (bloomStartTs !== 0 || navigated) return
+  bloomFromPct = pct.value
+  bloomStartTs = performance.now()
 }
 
 const runSubmit = async () => {
@@ -105,8 +114,7 @@ const runSubmit = async () => {
 
   const res = await submitQuestionnaire(payload)
   if (res.ok) {
-    submitDoneOk = true
-    maybeProceed()
+    triggerBloom()
   } else {
     stop()
     error.value = true
@@ -124,25 +132,44 @@ const start = () => {
     router.replace('/questionnaire')
     return
   }
-  submitDoneOk = false
+
+  // reset
+  pct.value = 0
+  stepIdx.value = 0
+  longWait.value = false
+  error.value = false
+  errorMessage.value = ''
+  bloomStartTs = 0
+  bloomFromPct = 0
   navigated = false
-  startSimulation()
+  startTs = performance.now()
+
+  rafId = requestAnimationFrame(tick)
+  stepTimer = setInterval(() => {
+    stepIdx.value = Math.min(stepIdx.value + 1, STEPS.length)
+  }, STEP_MS)
+  longWaitTimer = setTimeout(() => {
+    if (!navigated && !error.value && bloomStartTs === 0) longWait.value = true
+  }, LONG_WAIT_MS)
+
   void runSubmit()
 }
 
 const stop = () => {
-  if (progressTimer) clearInterval(progressTimer)
+  if (rafId) cancelAnimationFrame(rafId)
   if (stepTimer) clearInterval(stepTimer)
   if (longWaitTimer) clearTimeout(longWaitTimer)
-  progressTimer = null
+  if (holdTimer) clearTimeout(holdTimer)
+  rafId = null
   stepTimer = null
   longWaitTimer = null
+  holdTimer = null
 }
 
 onMounted(() => start())
 onBeforeUnmount(() => stop())
 
-const onContinue = () => maybeProceed()
+const onContinue = () => proceed()
 const onRetry = () => start()
 </script>
 
