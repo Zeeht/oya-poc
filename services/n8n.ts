@@ -6,7 +6,12 @@
  *   - Toute fonction renvoie soit `{ ok: true, data }`, soit `{ ok: false, ... }`
  *     pour ne pas avoir à try/catch en chaîne dans les composants.
  */
-import { submitPayloadSchema, type SubmitPayloadValid } from './schemas'
+import {
+  submitPayloadSchema,
+  leadPayloadSchema,
+  type SubmitPayloadValid,
+  type LeadPayloadValid,
+} from './schemas'
 
 export type ApiResult<T> =
   | { ok: true; data: T }
@@ -78,6 +83,41 @@ export const sendResultsByEmail = async (
       return { ok: false, status: 502, message: 'Réponse serveur inattendue' }
     }
     return { ok: true, data: { status: 'sent' } }
+  } catch (err) {
+    return {
+      ok: false,
+      status: 0,
+      message: err instanceof Error ? err.message : 'Erreur réseau',
+    }
+  }
+}
+
+/**
+ * Enregistre un lead (CTA conseiller, Cols Verts, formations, capture
+ * anticipée). Validation Zod côté client avant envoi. Relais `/api/lead`.
+ */
+export const submitLead = async (
+  payload: LeadPayloadValid,
+): Promise<ApiResult<{ ok: true }>> => {
+  const parsed = leadPayloadSchema.safeParse(payload)
+  if (!parsed.success) {
+    return {
+      ok: false,
+      status: 422,
+      message: parsed.error.issues.map((i) => i.message).join(', '),
+    }
+  }
+  try {
+    const res = await fetch('/api/lead', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(parsed.data),
+    })
+    const json = (await res.json()) as { ok?: boolean; message?: string }
+    if (!res.ok || json.ok !== true) {
+      return { ok: false, status: res.status, message: json.message ?? `HTTP ${res.status}` }
+    }
+    return { ok: true, data: { ok: true } }
   } catch (err) {
     return {
       ok: false,

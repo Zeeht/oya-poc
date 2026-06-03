@@ -172,3 +172,49 @@ export const sendResultsPayloadSchema = z.object({
 })
 
 export type SendResultsPayloadValid = z.infer<typeof sendResultsPayloadSchema>
+
+/* ------------------------------------------------------------------ */
+/*  Leads (CTA conseiller, Cols Verts, formations, capture anticipée)  */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Leads « actifs » : la personne DEMANDE explicitement quelque chose, avec un
+ * consentement RGPD obligatoire. Deux variantes (relayées vers n8n `/oya-lead`) :
+ *   - `advisor`    : être rappelée par un conseiller (nom + email OU téléphone).
+ *   - `formations` : recevoir par email les infos d'une formation (email requis).
+ * CE19.1 (règle métier paramétrée).
+ *
+ * NB : les leads « passifs » (kind=questionnaire) ne passent PAS par ici — ils
+ * sont créés côté n8n à la confirmation du double opt-in (cf. LEAD_CAPTURE_BRIEF).
+ */
+const advisorLeadSchema = z.object({
+  kind: z.literal('advisor'),
+  nom: z.string().trim().min(1, 'Merci d’indiquer votre nom.').max(120),
+  email: emailSchema.optional(),
+  telephone: z.string().trim().min(6, 'Numéro trop court.').max(30).optional(),
+  message: z.string().max(2000).optional(),
+  consent: z.literal(true),
+})
+
+const formationLeadSchema = z.object({
+  kind: z.literal('formations'),
+  formationNom: z.string().trim().min(1).max(200),
+  email: emailSchema, // requis : c'est l'adresse d'envoi du mail d'info
+  nom: z.string().trim().max(120).optional(),
+  consent: z.literal(true),
+})
+
+export const leadPayloadSchema = z
+  .discriminatedUnion('kind', [advisorLeadSchema, formationLeadSchema])
+  .superRefine((d, ctx) => {
+    // advisor : au moins un moyen de recontact, sinon le lead est inexploitable.
+    if (d.kind === 'advisor' && !d.email && !d.telephone) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['email'],
+        message: 'Indiquez au moins un email ou un téléphone pour être recontacté.',
+      })
+    }
+  })
+
+export type LeadPayloadValid = z.infer<typeof leadPayloadSchema>

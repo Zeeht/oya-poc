@@ -3,6 +3,11 @@
  * Bandeau lime « Ces résultats sont une base de réflexion » + CTA conseiller.
  * Référence : `oya-prototype/project/results.jsx` `<AdvisorBand>`.
  */
+import { ref } from 'vue'
+import AdvisorContactModal from './AdvisorContactModal.vue'
+
+// V0.5 — le CTA ouvre une demande de rappel (lead advisor, consenti).
+const showModal = ref(false)
 </script>
 
 <template>
@@ -33,7 +38,7 @@
         Nos conseillers Les Cols Verts peuvent affiner ces pistes avec vous.
       </p>
       <div class="inline-flex" style="margin-top: 22px">
-        <HandButton variant="dark" size="md">
+        <HandButton variant="dark" size="md" @click="showModal = true">
           Parler à un conseiller
           <template #icon-right>
             <ArrowRight :size="14" color="#fff" />
@@ -41,5 +46,7 @@
         </HandButton>
       </div>
     </div>
+
+    <AdvisorContactModal v-if="showModal" @close="showModal = false" />
   </section>
 </template>

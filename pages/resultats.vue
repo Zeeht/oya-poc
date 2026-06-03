@@ -19,12 +19,17 @@ import Methodology from '~/components/results/Methodology.vue'
 import NextSteps from '~/components/results/NextSteps.vue'
 import ResultsFooter from '~/components/results/ResultsFooter.vue'
 import { useResults } from '~/composables/useResults'
+import { useAnswers } from '~/composables/useAnswers'
 import { mockResultsPayload } from '~/services/mockResults'
 import { downloadResultsPdf } from '~/services/resultsPdf'
 import type { ResultsPayload } from '~/types'
 
 const route = useRoute()
 const { fetchResults, status, data } = useResults()
+
+// V0.1 — Les résultats sont personnels (liés à un token) : on interdit leur
+// indexation par les moteurs. CE20.x (hygiène d'exposition des données).
+useHead({ meta: [{ name: 'robots', content: 'noindex, nofollow' }] })
 
 const payload = ref<ResultsPayload>(mockResultsPayload)
 // Token de session (présent quand on arrive via le lien email) → permet
@@ -44,6 +49,9 @@ onMounted(async () => {
   await fetchResults(token)
   if (status.value === 'ok' && data.value) {
     payload.value = data.value
+    // V0.2 — Diagnostic livré : on purge les réponses du localStorage (RGPD,
+    // minimisation). Garde-fou debug `?keep=1` pour Boris/tests (ne purge pas).
+    if (route.query.keep !== '1') useAnswers().clearAll()
   }
 })
 </script>

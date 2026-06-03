@@ -19,6 +19,13 @@ onMounted(() => {
 onBeforeUnmount(() => {
   if (timer) clearTimeout(timer)
 })
+
+// V0.4 — Permet de zapper l'attente de lecture (3.9s) sans casser le timer
+// par défaut : on l'annule pour éviter un double `done`.
+const skip = (): void => {
+  if (timer) clearTimeout(timer)
+  emit('done')
+}
 </script>
 
 <template>
@@ -51,6 +58,24 @@ onBeforeUnmount(() => {
         {{ message }}
       </p>
       <Squiggle color="var(--oya-orange)" :width="140" />
+      <div style="margin-top: 18px">
+        <button
+          type="button"
+          class="font-sans text-night"
+          style="
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            opacity: 0.6;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+          "
+          @click="skip"
+        >
+          Continuer
+        </button>
+      </div>
     </div>
   </div>
 </template>

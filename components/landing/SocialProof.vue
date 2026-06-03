@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /**
  * SocialProof E1 — split 50/50. Gauche : grand 97 % vert sur fond green +
- * squiggle décoratif. Droite : copy + CTA discret « Découvrir Les Cols Verts ».
+ * squiggle décoratif. Droite : copy + CTA « Découvrir Les Cols Verts » qui
+ * renvoie vers le vrai site (pas de capture de lead — OYA ≠ Les Cols Verts).
  * Référence : `oya-prototype/project/landing.jsx` `<SocialProof>`.
  */
 </script>
@@ -95,7 +96,9 @@
         </p>
 
         <a
-          href="#"
+          href="https://www.lescolsverts.fr/"
+          target="_blank"
+          rel="noopener noreferrer"
           class="inline-flex items-center font-sans font-semibold no-underline"
           style="
             margin-top: 24px;

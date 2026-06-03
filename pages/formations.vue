@@ -11,6 +11,9 @@ const { data } = await useAsyncData('oya-formations', () =>
   $fetch<{ formations: Formation[] }>('/api/formations'),
 )
 const formations = computed<Formation[]>(() => data.value?.formations ?? [])
+
+// V0.5 — lead actif « formations » : la personne demande à recevoir les infos.
+const selected = ref<Formation | null>(null)
 </script>
 
 <template>
@@ -80,7 +83,7 @@ const formations = computed<Formation[]>(() => data.value?.formations ?? [])
             {{ f.description }}
           </p>
 
-          <div style="margin-top: 16px">
+          <div class="flex flex-wrap items-center" style="margin-top: 16px; gap: 10px">
             <a :href="f.lien" target="_blank" rel="noopener" style="text-decoration: none">
               <HandButton variant="secondary" size="sm">
                 En savoir plus
@@ -89,9 +92,18 @@ const formations = computed<Formation[]>(() => data.value?.formations ?? [])
                 </template>
               </HandButton>
             </a>
+            <HandButton variant="primary" size="sm" @click="selected = f">
+              Je suis intéressé·e
+            </HandButton>
           </div>
         </article>
       </div>
+
+      <FormationInterestModal
+        v-if="selected"
+        :formation-nom="selected.nom"
+        @close="selected = null"
+      />
 
       <p class="text-muted" style="max-width: 960px; margin: 28px auto 0; font-size: 12px; font-style: italic; text-align: center">
         Catalogue illustratif (POC) — les formations définitives seront publiées prochainement.
