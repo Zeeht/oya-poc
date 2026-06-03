@@ -1,18 +1,10 @@
 <script setup lang="ts">
 /**
  * SocialProof E1 — split 50/50. Gauche : grand 97 % vert sur fond green +
- * squiggle décoratif. Droite : copy + CTA discret « Découvrir Les Cols Verts ».
+ * squiggle décoratif. Droite : copy + CTA « Découvrir Les Cols Verts » qui
+ * renvoie vers le vrai site (pas de capture de lead — OYA ≠ Les Cols Verts).
  * Référence : `oya-prototype/project/landing.jsx` `<SocialProof>`.
  */
-import { ref } from 'vue'
-import { submitLead } from '~/services/n8n'
-
-// V0.5 — le CTA enregistre une intention (lead) au lieu d'un lien mort.
-const clicked = ref(false)
-const onDiscover = () => {
-  clicked.value = true
-  void submitLead({ kind: 'cols-verts' })
-}
 </script>
 
 <template>
@@ -103,28 +95,24 @@ const onDiscover = () => {
           Le secteur manque de candidats. Vous avez une vraie carte à jouer.
         </p>
 
-        <button
-          type="button"
-          class="inline-flex items-center font-sans font-semibold"
+        <a
+          href="https://www.lescolsverts.fr/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center font-sans font-semibold no-underline"
           style="
             margin-top: 24px;
             font-size: 14px;
             color: var(--oya-green);
-            background: none;
-            border: none;
-            cursor: pointer;
-            padding: 0;
             text-decoration: underline;
             text-underline-offset: 4px;
             gap: 8px;
             align-self: flex-start;
           "
-          :disabled="clicked"
-          @click="onDiscover"
         >
-          {{ clicked ? 'Merci, on revient vers vous' : 'Découvrir Les Cols Verts' }}
-          <ArrowRight v-if="!clicked" :size="14" color="var(--oya-green)" />
-        </button>
+          Découvrir Les Cols Verts
+          <ArrowRight :size="14" color="var(--oya-green)" />
+        </a>
       </div>
     </div>
   </section>

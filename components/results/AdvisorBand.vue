@@ -4,9 +4,9 @@
  * Référence : `oya-prototype/project/results.jsx` `<AdvisorBand>`.
  */
 import { ref } from 'vue'
-import LeadCaptureModal from './LeadCaptureModal.vue'
+import AdvisorContactModal from './AdvisorContactModal.vue'
 
-// V0.5 — le CTA ouvre une capture email (lead conseiller).
+// V0.5 — le CTA ouvre une demande de rappel (lead advisor, consenti).
 const showModal = ref(false)
 </script>
 
@@ -47,12 +47,6 @@ const showModal = ref(false)
       </div>
     </div>
 
-    <LeadCaptureModal
-      v-if="showModal"
-      kind="advisor"
-      title="Parler à un conseiller"
-      description="Laissez votre email : un conseiller vous recontacte pour affiner vos pistes d'orientation."
-      @close="showModal = false"
-    />
+    <AdvisorContactModal v-if="showModal" @close="showModal = false" />
   </section>
 </template>

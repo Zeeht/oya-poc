@@ -178,16 +178,26 @@ export type SendResultsPayloadValid = z.infer<typeof sendResultsPayloadSchema>
 /* ------------------------------------------------------------------ */
 
 /**
- * Capture d'intérêt (lead) déclenchée par les CTA. `email` est optionnel :
- * certains CTA sont de simples clics d'intention (ex. « Découvrir Les Cols
- * Verts »), d'autres ouvrent une capture email (conseiller, anti-abandon).
- * Relayé vers n8n `/oya-lead`. CE19.1 (règle métier paramétrée).
+ * Lead « actif » : la personne DEMANDE explicitement à être recontactée
+ * (bouton « Parler à un conseiller »). On exige un consentement RGPD explicite
+ * et au moins un moyen de recontact (email OU téléphone) — sinon le lead est
+ * inexploitable. Relayé vers n8n `/oya-lead`. CE19.1 (règle métier paramétrée).
+ *
+ * NB : les leads « passifs » (kind=questionnaire) ne passent PAS par ici — ils
+ * sont créés côté n8n à la confirmation du double opt-in (cf. LEAD_CAPTURE_BRIEF).
  */
-export const leadPayloadSchema = z.object({
-  kind: z.enum(['advisor', 'cols-verts', 'formations', 'early-email']),
-  email: emailSchema.optional(),
-  context: z.string().max(2000).optional(),
-})
+export const leadPayloadSchema = z
+  .object({
+    kind: z.literal('advisor'),
+    nom: z.string().trim().min(1, 'Merci d’indiquer votre nom.').max(120),
+    email: emailSchema.optional(),
+    telephone: z.string().trim().min(6, 'Numéro trop court.').max(30).optional(),
+    message: z.string().max(2000).optional(),
+    consent: z.boolean().refine((v) => v === true, 'Le consentement est requis.'),
+  })
+  .refine((d) => Boolean(d.email) || Boolean(d.telephone), {
+    message: 'Indiquez au moins un email ou un téléphone pour être recontacté.',
+    path: ['email'],
+  })
 
 export type LeadPayloadValid = z.infer<typeof leadPayloadSchema>
-export type LeadKind = LeadPayloadValid['kind']
