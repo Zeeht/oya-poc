@@ -24,6 +24,23 @@ export default defineEventHandler(async (event) => {
 
   const config = useRuntimeConfig(event)
 
+  // V0.3 — Filtre d'origine. En prod (mocks off), on n'accepte le submit que
+  // depuis notre propre front : on compare l'`origin` (fallback `referer`) à
+  // `frontBaseUrl`. En mode mock, on saute le filtre pour les tests locaux.
+  // Couvre CE20.2 (connexions sécurisées entre composants).
+  if (!config.public.useN8nMocks) {
+    const headers = event.node.req.headers
+    const origin =
+      (headers.origin as string | undefined) ?? (headers.referer as string | undefined) ?? ''
+    if (!origin || !origin.startsWith(config.public.frontBaseUrl)) {
+      throw createError({
+        statusCode: 403,
+        statusMessage: 'Forbidden',
+        data: { status: 'error', message: 'Origine non autorisée' },
+      })
+    }
+  }
+
   if (config.public.useN8nMocks) {
     // Mode mock — pas d'appel réseau. On imite la VRAIE réponse de W1 :
     // { status, session_id, redirect } — aucun token (il part par email).
