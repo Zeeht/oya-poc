@@ -172,3 +172,22 @@ export const sendResultsPayloadSchema = z.object({
 })
 
 export type SendResultsPayloadValid = z.infer<typeof sendResultsPayloadSchema>
+
+/* ------------------------------------------------------------------ */
+/*  Leads (CTA conseiller, Cols Verts, formations, capture anticipée)  */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Capture d'intérêt (lead) déclenchée par les CTA. `email` est optionnel :
+ * certains CTA sont de simples clics d'intention (ex. « Découvrir Les Cols
+ * Verts »), d'autres ouvrent une capture email (conseiller, anti-abandon).
+ * Relayé vers n8n `/oya-lead`. CE19.1 (règle métier paramétrée).
+ */
+export const leadPayloadSchema = z.object({
+  kind: z.enum(['advisor', 'cols-verts', 'formations', 'early-email']),
+  email: emailSchema.optional(),
+  context: z.string().max(2000).optional(),
+})
+
+export type LeadPayloadValid = z.infer<typeof leadPayloadSchema>
+export type LeadKind = LeadPayloadValid['kind']

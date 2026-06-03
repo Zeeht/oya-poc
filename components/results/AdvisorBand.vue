@@ -3,6 +3,11 @@
  * Bandeau lime « Ces résultats sont une base de réflexion » + CTA conseiller.
  * Référence : `oya-prototype/project/results.jsx` `<AdvisorBand>`.
  */
+import { ref } from 'vue'
+import LeadCaptureModal from './LeadCaptureModal.vue'
+
+// V0.5 — le CTA ouvre une capture email (lead conseiller).
+const showModal = ref(false)
 </script>
 
 <template>
@@ -33,7 +38,7 @@
         Nos conseillers Les Cols Verts peuvent affiner ces pistes avec vous.
       </p>
       <div class="inline-flex" style="margin-top: 22px">
-        <HandButton variant="dark" size="md">
+        <HandButton variant="dark" size="md" @click="showModal = true">
           Parler à un conseiller
           <template #icon-right>
             <ArrowRight :size="14" color="#fff" />
@@ -41,5 +46,13 @@
         </HandButton>
       </div>
     </div>
+
+    <LeadCaptureModal
+      v-if="showModal"
+      kind="advisor"
+      title="Parler à un conseiller"
+      description="Laissez votre email : un conseiller vous recontacte pour affiner vos pistes d'orientation."
+      @close="showModal = false"
+    />
   </section>
 </template>

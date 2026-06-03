@@ -4,6 +4,15 @@
  * squiggle décoratif. Droite : copy + CTA discret « Découvrir Les Cols Verts ».
  * Référence : `oya-prototype/project/landing.jsx` `<SocialProof>`.
  */
+import { ref } from 'vue'
+import { submitLead } from '~/services/n8n'
+
+// V0.5 — le CTA enregistre une intention (lead) au lieu d'un lien mort.
+const clicked = ref(false)
+const onDiscover = () => {
+  clicked.value = true
+  void submitLead({ kind: 'cols-verts' })
+}
 </script>
 
 <template>
@@ -94,22 +103,28 @@
           Le secteur manque de candidats. Vous avez une vraie carte à jouer.
         </p>
 
-        <a
-          href="#"
-          class="inline-flex items-center font-sans font-semibold no-underline"
+        <button
+          type="button"
+          class="inline-flex items-center font-sans font-semibold"
           style="
             margin-top: 24px;
             font-size: 14px;
             color: var(--oya-green);
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0;
             text-decoration: underline;
             text-underline-offset: 4px;
             gap: 8px;
             align-self: flex-start;
           "
+          :disabled="clicked"
+          @click="onDiscover"
         >
-          Découvrir Les Cols Verts
-          <ArrowRight :size="14" color="var(--oya-green)" />
-        </a>
+          {{ clicked ? 'Merci, on revient vers vous' : 'Découvrir Les Cols Verts' }}
+          <ArrowRight v-if="!clicked" :size="14" color="var(--oya-green)" />
+        </button>
       </div>
     </div>
   </section>
