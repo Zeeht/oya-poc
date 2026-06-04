@@ -217,3 +217,22 @@ export const leadPayloadSchema = z.discriminatedUnion('kind', [
 ])
 
 export type LeadPayloadValid = z.infer<typeof leadPayloadSchema>
+
+/* ------------------------------------------------------------------ */
+/*  NPS / satisfaction (POST /api/nps → n8n W10 /oya-nps)             */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Retour de satisfaction collecté sur la page résultats.
+ * - `token`   : identifie la session → rattachement RGPD du retour au compte.
+ * - `score`   : satisfaction globale de l'expérience OYA, 0..10.
+ * - `comment` : verbatim optionnel (donnée perso → purgeable W5/W6).
+ * CE19.1 (règle métier paramétrée).
+ */
+export const npsPayloadSchema = z.object({
+  token: z.string().uuid(),
+  score: z.number().int().min(0).max(10),
+  comment: z.string().trim().max(2000).optional(),
+})
+
+export type NpsPayloadValid = z.infer<typeof npsPayloadSchema>

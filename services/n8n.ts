@@ -9,8 +9,10 @@
 import {
   submitPayloadSchema,
   leadPayloadSchema,
+  npsPayloadSchema,
   type SubmitPayloadValid,
   type LeadPayloadValid,
+  type NpsPayloadValid,
 } from './schemas'
 
 export type ApiResult<T> =
@@ -109,6 +111,41 @@ export const submitLead = async (
   }
   try {
     const res = await fetch('/api/lead', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(parsed.data),
+    })
+    const json = (await res.json()) as { ok?: boolean; message?: string }
+    if (!res.ok || json.ok !== true) {
+      return { ok: false, status: res.status, message: json.message ?? `HTTP ${res.status}` }
+    }
+    return { ok: true, data: { ok: true } }
+  } catch (err) {
+    return {
+      ok: false,
+      status: 0,
+      message: err instanceof Error ? err.message : 'Erreur réseau',
+    }
+  }
+}
+
+/**
+ * Enregistre un retour de satisfaction (NPS) depuis la page résultats.
+ * Validation Zod côté client avant envoi. Relais `/api/nps` → n8n W10.
+ */
+export const submitNps = async (
+  payload: NpsPayloadValid,
+): Promise<ApiResult<{ ok: true }>> => {
+  const parsed = npsPayloadSchema.safeParse(payload)
+  if (!parsed.success) {
+    return {
+      ok: false,
+      status: 422,
+      message: parsed.error.issues.map((i) => i.message).join(', '),
+    }
+  }
+  try {
+    const res = await fetch('/api/nps', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(parsed.data),

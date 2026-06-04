@@ -17,6 +17,7 @@ import AdvisorBand from '~/components/results/AdvisorBand.vue'
 import EmailCapture from '~/components/results/EmailCapture.vue'
 import Methodology from '~/components/results/Methodology.vue'
 import NextSteps from '~/components/results/NextSteps.vue'
+import NpsWidget from '~/components/results/NpsWidget.vue'
 import ResultsFooter from '~/components/results/ResultsFooter.vue'
 import { useResults } from '~/composables/useResults'
 import { useAnswers } from '~/composables/useAnswers'
@@ -66,6 +67,7 @@ onMounted(async () => {
     <EmailCapture :token="token" class="oya-no-print" />
     <Methodology class="oya-no-print" />
     <NextSteps class="oya-no-print" @pdf="onDownloadPdf" />
+    <NpsWidget :token="token" class="oya-no-print" />
     <ResultsFooter :generated-at="payload.generatedAt" />
   </div>
 </template>
