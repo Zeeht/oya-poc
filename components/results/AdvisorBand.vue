@@ -11,7 +11,7 @@ const showModal = ref(false)
 </script>
 
 <template>
-  <section style="background: var(--oya-lime); color: var(--oya-night); padding: 48px 24px">
+  <section style="background: var(--oya-lime); color: var(--oya-night); padding: 40px 24px">
     <div class="max-w-[760px] mx-auto text-center">
       <p
         class="font-display font-medium uppercase"

@@ -81,12 +81,36 @@ const metierResultSchema = z.object({
   formationsHint: z.string(),
 })
 
-/** Contrat front (E5). `iconKind` est dérivé côté serveur depuis `family`. */
-export const resultsPayloadSchema = z.object({
+/**
+ * Plan d'action 90 jours (V2.1) — 6 phases de 2 semaines.
+ * Optionnel et rétrocompatible : absent du payload W3 actuel, le front le
+ * dérive alors de façon déterministe (`services/actionPlan.ts`).
+ */
+const actionItemSchema = z.object({
+  label: z.string().min(1),
+})
+
+export const actionPlanWeekSchema = z.object({
+  weekRange: z.string().min(1),
+  focus: z.string().min(1),
+  actions: z.array(actionItemSchema).min(1),
+})
+
+/** Contrat front (E5) de base — V1, sans le plan d'action. */
+const baseResultsPayloadSchema = z.object({
   generatedAt: z.string().datetime({ offset: true }).or(z.string()),
   filters: z.array(z.string()),
   metiers: z.tuple([metierResultSchema, metierResultSchema, metierResultSchema]),
   narration: z.string().optional(),
+})
+
+/**
+ * Contrat front (E5). `iconKind` est dérivé côté serveur depuis `family`.
+ * V2.1 : étendu via `.extend()` (pas de mutation du schéma de base) avec le
+ * plan d'action optionnel → les specs existantes restent vertes.
+ */
+export const resultsPayloadSchema = baseResultsPayloadSchema.extend({
+  actionPlan: z.array(actionPlanWeekSchema).optional(),
 })
 
 export type ResultsPayloadValid = z.infer<typeof resultsPayloadSchema>
@@ -113,6 +137,9 @@ export const w3ResultsSchema = z.object({
   filters: z.array(z.string()),
   narration: z.string().optional(),
   metiers: z.array(w3MetierSchema).min(1).max(3),
+  // V2.1 — si W3 envoie un jour un plan d'action, il est relayé tel quel
+  // (sinon le front dérive le plan localement, cf. services/actionPlan.ts).
+  actionPlan: z.array(actionPlanWeekSchema).optional(),
 })
 
 export type W3Results = z.infer<typeof w3ResultsSchema>

@@ -1,7 +1,16 @@
 <script setup lang="ts">
 /**
- * Card métier E5 — header (rank + score), icône, titre, famille, description,
- * pill marché, blocs strengths/gaps, CTA explorer + lien formations.
+ * Card métier E5 — hiérarchie « le personnel d'abord » (refonte 04/06, V2) :
+ *
+ *   VISIBLE par défaut : rang + score, barre, icône, titre, famille, pill
+ *   marché, « Pourquoi ce métier vous correspond » (points forts).
+ *
+ *   REPLIÉ derrière « Explorer ce métier » : description du métier,
+ *   compétences à développer, formations associées. (Rendu en v-show →
+ *   réaffiché à l'impression, rien n'est perdu au print/PDF navigateur.)
+ *
+ * Rationale : la promesse de la page est « votre profil » — la carte mène
+ * donc avec la personnalisation, l'info générique du métier est à un clic.
  * Référence : `oya-prototype/project/results.jsx` `<MetierCard>`.
  */
 import { computed, ref } from 'vue'
@@ -26,7 +35,7 @@ const cardStyle = computed(() => ({
   background: '#fff',
   border: `1.5px solid ${isFirst.value ? 'var(--oya-orange)' : 'var(--oya-line)'}`,
   borderRadius: '14px',
-  padding: '26px 24px 24px',
+  padding: '24px 22px 22px',
   position: 'relative' as const,
   boxShadow: isFirst.value
     ? '0 18px 40px -22px rgba(246,162,14,.45), 0 2px 4px rgba(42,58,71,.06)'
@@ -73,50 +82,42 @@ const formations = computed<string[]>(() =>
       </span>
     </div>
 
-    <div style="margin-top: 10px; margin-bottom: 22px">
+    <div style="margin-top: 10px; margin-bottom: 18px">
       <ScoreBar :pct="m.score" :color="scoreColor" />
     </div>
 
-    <div
-      class="bg-soft grid place-items-center"
-      style="width: 56px; height: 56px; border-radius: 12px"
-    >
-      <MetierIcon :kind="m.iconKind" :color="scoreColor" :size="32" />
+    <div class="flex items-center" style="gap: 14px">
+      <div
+        class="bg-soft grid place-items-center"
+        style="width: 48px; height: 48px; border-radius: 12px; flex: none"
+      >
+        <MetierIcon :kind="m.iconKind" :color="scoreColor" :size="28" />
+      </div>
+      <div>
+        <h3
+          class="font-display font-medium uppercase text-night"
+          style="
+            font-size: 18px;
+            line-height: 1.2;
+            letter-spacing: 0.005em;
+            margin: 0 0 4px;
+            text-wrap: balance;
+          "
+        >
+          {{ m.title }}
+        </h3>
+        <div class="font-sans font-medium text-muted" style="font-size: 12.5px">
+          {{ m.family }}
+        </div>
+      </div>
     </div>
 
-    <h3
-      class="font-display font-medium uppercase text-night"
-      style="
-        font-size: 19px;
-        line-height: 1.2;
-        letter-spacing: 0.005em;
-        margin: 16px 0 6px;
-        text-wrap: balance;
-      "
-    >
-      {{ m.title }}
-    </h3>
-
-    <div
-      class="font-sans font-medium text-muted"
-      style="font-size: 12.5px; margin-bottom: 14px"
-    >
-      {{ m.family }}
-    </div>
-
-    <p
-      class="text-ink"
-      style="font-size: 14px; line-height: 1.65; margin: 0; text-wrap: pretty"
-    >
-      {{ m.description }}
-    </p>
-
-    <div style="margin-top: 18px">
+    <div style="margin-top: 14px">
       <MarketStatus :kind="m.market.kind" :label="m.market.label" />
     </div>
 
-    <!-- Strengths -->
-    <div v-if="m.strengths.length" style="margin-top: 22px">
+    <!-- Le personnel d'abord : pourquoi ce métier VOUS correspond -->
+    <div v-if="m.strengths.length" style="margin-top: 18px">
       <div
         class="font-sans font-semibold uppercase inline-flex items-center"
         style="
@@ -135,7 +136,7 @@ const formations = computed<string[]>(() =>
             background: var(--oya-lime);
           "
         />
-        Vos points forts pour ce métier
+        Pourquoi ce métier vous correspond
       </div>
       <div class="flex flex-wrap" style="gap: 8px">
         <SkillBadge
@@ -147,39 +148,12 @@ const formations = computed<string[]>(() =>
       </div>
     </div>
 
-    <!-- Gaps -->
-    <div v-if="m.gaps.length" style="margin-top: 18px">
-      <div
-        class="font-sans font-semibold uppercase inline-flex items-center"
-        style="
-          font-size: 11px;
-          letter-spacing: 0.08em;
-          color: var(--oya-coral);
-          margin-bottom: 10px;
-          gap: 8px;
-        "
-      >
-        <span
-          style="
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: var(--oya-orange);
-          "
-        />
-        Compétences à développer
-      </div>
-      <div class="flex flex-wrap" style="gap: 8px">
-        <SkillBadge v-for="(g, i) in m.gaps" :key="i" kind="gap" :label="g" />
-      </div>
-    </div>
-
-    <!-- CTA -->
+    <!-- CTA : révèle le détail générique du métier -->
     <div
-      class="flex flex-col items-start"
+      class="flex flex-col items-start oya-no-print"
       style="
-        margin-top: 26px;
-        padding-top: 22px;
+        margin-top: 20px;
+        padding-top: 18px;
         border-top: 1px dashed var(--oya-line);
         gap: 12px;
       "
@@ -187,6 +161,7 @@ const formations = computed<string[]>(() =>
       <HandButton
         variant="dark"
         size="md"
+        :aria-expanded="expanded"
         :aria-label="expanded ? 'Réduire le détail du métier' : 'Explorer ce métier'"
         @click="expanded = !expanded"
       >
@@ -197,56 +172,103 @@ const formations = computed<string[]>(() =>
       </HandButton>
     </div>
 
-    <!-- Panneau détail (formations OYA associées) -->
-    <div
-      v-if="expanded"
-      style="
-        margin-top: 18px;
-        padding: 18px;
-        background: var(--oya-bg-soft);
-        border: 1px solid var(--oya-line);
-        border-radius: 12px;
-      "
-    >
-      <div
-        class="font-sans font-semibold uppercase"
-        style="font-size: 11px; letter-spacing: 0.08em; color: var(--oya-green); margin-bottom: 12px"
+    <!-- Détail replié : description, compétences à développer, formations.
+         v-show (pas v-if) → le CSS print réaffiche tout. -->
+    <div v-show="expanded" class="oya-card-detail" style="margin-top: 16px">
+      <p
+        class="text-ink"
+        style="font-size: 14px; line-height: 1.65; margin: 0; text-wrap: pretty"
       >
-        Formations OYA pour ce métier
-      </div>
+        {{ m.description }}
+      </p>
 
-      <ul v-if="formations.length" style="list-style: none; margin: 0; padding: 0">
-        <li
-          v-for="(f, i) in formations"
-          :key="i"
-          class="text-ink"
+      <div v-if="m.gaps.length" style="margin-top: 18px">
+        <div
+          class="font-sans font-semibold uppercase inline-flex items-center"
           style="
-            font-size: 13.5px;
-            line-height: 1.5;
-            padding: 8px 0;
-            border-bottom: 1px dashed var(--oya-line);
-            display: flex;
+            font-size: 11px;
+            letter-spacing: 0.08em;
+            color: var(--oya-coral);
+            margin-bottom: 10px;
             gap: 8px;
           "
         >
-          <span style="color: var(--oya-orange)">→</span>
-          <span>{{ f }}</span>
-        </li>
-      </ul>
-      <p v-else class="text-muted" style="font-size: 13px; margin: 0 0 12px">
-        Le détail des formations arrive prochainement.
-      </p>
+          <span
+            style="
+              width: 6px;
+              height: 6px;
+              border-radius: 50%;
+              background: var(--oya-orange);
+            "
+          />
+          Compétences à développer
+        </div>
+        <div class="flex flex-wrap" style="gap: 8px">
+          <SkillBadge v-for="(g, i) in m.gaps" :key="i" kind="gap" :label="g" />
+        </div>
+      </div>
 
-      <div style="margin-top: 14px">
-        <NuxtLink to="/formations" style="text-decoration: none">
-          <HandButton variant="secondary" size="sm">
-            Voir toutes les formations
-            <template #icon-right>
-              <ArrowRight :size="13" color="var(--oya-green)" />
-            </template>
-          </HandButton>
-        </NuxtLink>
+      <!-- Formations OYA associées -->
+      <div
+        class="oya-no-print"
+        style="
+          margin-top: 18px;
+          padding: 16px;
+          background: var(--oya-bg-soft);
+          border: 1px solid var(--oya-line);
+          border-radius: 12px;
+        "
+      >
+        <div
+          class="font-sans font-semibold uppercase"
+          style="font-size: 11px; letter-spacing: 0.08em; color: var(--oya-green); margin-bottom: 12px"
+        >
+          Formations OYA pour ce métier
+        </div>
+
+        <ul v-if="formations.length" style="list-style: none; margin: 0; padding: 0">
+          <li
+            v-for="(f, i) in formations"
+            :key="i"
+            class="text-ink"
+            style="
+              font-size: 13.5px;
+              line-height: 1.5;
+              padding: 8px 0;
+              border-bottom: 1px dashed var(--oya-line);
+              display: flex;
+              gap: 8px;
+            "
+          >
+            <span style="color: var(--oya-orange)">→</span>
+            <span>{{ f }}</span>
+          </li>
+        </ul>
+        <p v-else class="text-muted" style="font-size: 13px; margin: 0 0 12px">
+          Le détail des formations arrive prochainement.
+        </p>
+
+        <div style="margin-top: 14px">
+          <NuxtLink to="/formations" style="text-decoration: none">
+            <HandButton variant="secondary" size="sm">
+              Voir toutes les formations
+              <template #icon-right>
+                <ArrowRight :size="13" color="var(--oya-green)" />
+              </template>
+            </HandButton>
+          </NuxtLink>
+        </div>
       </div>
     </div>
   </article>
 </template>
+
+<style scoped>
+/* Impression : le détail replié se réaffiche (description + gaps), le CTA et
+   le bloc formations interactif sont masqués via .oya-no-print (global). */
+@media print {
+  .oya-card-detail {
+    display: block !important;
+  }
+}
+</style>

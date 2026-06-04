@@ -13,6 +13,7 @@ const open = ref(false)
 const links = [
   { href: '#how', label: 'Comment ça marche' },
   { href: '#for-who', label: 'Pour qui' },
+  { href: '/formations', label: 'Les formations' },
   { href: '#cols-verts', label: 'Les Cols Verts' },
 ] as const
 </script>

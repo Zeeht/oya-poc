@@ -29,18 +29,32 @@ const onRetake = () => {
       <NuxtLink to="/" aria-label="OYA — accueil" class="flex">
         <img src="/assets/logo.png" alt="OYA" class="block" style="height: 32px" />
       </NuxtLink>
-      <button
-        class="bg-transparent border-none cursor-pointer font-sans font-medium text-muted"
-        style="
-          font-size: 13px;
-          padding: 8px 4px;
-          text-decoration: underline;
-          text-underline-offset: 4px;
-        "
-        @click="onRetake"
-      >
-        Refaire le diagnostic
-      </button>
+      <nav class="flex items-center" style="gap: 18px" aria-label="Navigation résultats">
+        <NuxtLink
+          to="/formations"
+          class="font-sans font-medium text-muted"
+          style="
+            font-size: 13px;
+            padding: 8px 4px;
+            text-decoration: underline;
+            text-underline-offset: 4px;
+          "
+        >
+          Les formations
+        </NuxtLink>
+        <button
+          class="bg-transparent border-none cursor-pointer font-sans font-medium text-muted"
+          style="
+            font-size: 13px;
+            padding: 8px 4px;
+            text-decoration: underline;
+            text-underline-offset: 4px;
+          "
+          @click="onRetake"
+        >
+          Refaire le diagnostic
+        </button>
+      </nav>
     </div>
   </header>
 </template>

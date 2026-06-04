@@ -64,6 +64,8 @@ export default defineEventHandler(async (event) => {
     generatedAt: w3.data.generatedAt,
     filters: w3.data.filters,
     narration: w3.data.narration,
+    // V2.1 — relayé si W3 l'envoie un jour ; sinon dérivé côté front.
+    actionPlan: w3.data.actionPlan,
     metiers: w3.data.metiers.map((m) => ({
       ...m,
       iconKind: familyToIcon(m.family),

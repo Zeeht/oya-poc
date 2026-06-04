@@ -13,15 +13,16 @@ import ResultsNav from '~/components/results/ResultsNav.vue'
 import ResultsHeader from '~/components/results/ResultsHeader.vue'
 import ResultsNarration from '~/components/results/ResultsNarration.vue'
 import MetiersGrid from '~/components/results/MetiersGrid.vue'
+import ActionPlan90d from '~/components/results/ActionPlan90d.vue'
 import AdvisorBand from '~/components/results/AdvisorBand.vue'
 import EmailCapture from '~/components/results/EmailCapture.vue'
 import Methodology from '~/components/results/Methodology.vue'
-import NextSteps from '~/components/results/NextSteps.vue'
 import NpsWidget from '~/components/results/NpsWidget.vue'
 import ResultsFooter from '~/components/results/ResultsFooter.vue'
 import { useResults } from '~/composables/useResults'
 import { useAnswers } from '~/composables/useAnswers'
 import { mockResultsPayload } from '~/services/mockResults'
+import { buildActionPlan } from '~/services/actionPlan'
 import { downloadResultsPdf } from '~/services/resultsPdf'
 import type { ResultsPayload } from '~/types'
 
@@ -36,6 +37,12 @@ const payload = ref<ResultsPayload>(mockResultsPayload)
 // Token de session (présent quand on arrive via le lien email) → permet
 // l'envoi des résultats par email à la demande (section EmailCapture).
 const token = computed(() => (route.query.token as string | undefined) ?? '')
+
+// V2.1 — plan d'action 90 jours : celui du payload s'il existe (futur W3),
+// sinon dérivation déterministe locale depuis le top 3 (option C hybride).
+const actionPlan = computed(
+  () => payload.value.actionPlan ?? buildActionPlan(payload.value.metiers),
+)
 
 const onDownloadPdf = () => {
   void downloadResultsPdf(payload.value)
@@ -61,12 +68,12 @@ onMounted(async () => {
   <div class="bg-white min-h-screen" data-oya-page="results">
     <ResultsNav class="oya-no-print" />
     <ResultsHeader :filters="payload.filters" />
-    <ResultsNarration :text="payload.narration" />
+    <ResultsNarration :text="payload.narration" @pdf="onDownloadPdf" />
     <MetiersGrid :metiers="payload.metiers" />
+    <ActionPlan90d v-if="actionPlan.length" :plan="actionPlan" />
     <AdvisorBand class="oya-no-print" />
     <EmailCapture :token="token" class="oya-no-print" />
     <Methodology class="oya-no-print" />
-    <NextSteps class="oya-no-print" @pdf="onDownloadPdf" />
     <NpsWidget :token="token" class="oya-no-print" />
     <ResultsFooter :generated-at="payload.generatedAt" />
   </div>

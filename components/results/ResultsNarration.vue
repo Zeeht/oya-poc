@@ -12,6 +12,9 @@
 import { computed, ref } from 'vue'
 
 const props = defineProps<{ text?: string }>()
+// Le bouton « Télécharger en PDF » vit ici (en haut de page) depuis le
+// retrait de la section « Et maintenant ? » — le parent gère la génération.
+const emit = defineEmits<{ (e: 'pdf'): void }>()
 
 const showDetails = ref(false)
 
@@ -58,32 +61,46 @@ const hasContent = computed(() => parts.value.intro.length > 0)
 </script>
 
 <template>
+  <!-- Lecture personnalisée (itération 04/06, retour Chahra : encadré « lettre »
+       écarté — illisible). Traitement éditorial simple : chapeau en typo
+       généreuse, actions regroupées sur une ligne (analyse détaillée + PDF),
+       détail par métier replié (redondant avec les cartes). -->
   <section
     v-if="hasContent"
-    style="background: var(--oya-bg-soft); padding: 56px 24px"
+    style="background: var(--oya-bg-soft); padding: 48px 24px 44px"
     data-oya-section="narration"
   >
     <div class="max-w-[680px] mx-auto">
-      <Eyebrow color="var(--oya-green)">Votre lecture personnalisée</Eyebrow>
+      <Eyebrow color="var(--oya-orange)">Votre lecture personnalisée</Eyebrow>
+
+      <div class="oya-narration oya-narration-lead" style="margin-top: 14px" v-html="introHtml" />
 
       <div
-        class="oya-narration"
-        style="margin-top: 16px; padding-left: 20px; border-left: 3px solid var(--oya-lime)"
-        v-html="introHtml"
-      />
-
-      <div v-if="parts.details" style="margin-top: 20px">
-        <HandButton variant="secondary" size="sm" @click="showDetails = !showDetails">
+        class="flex flex-wrap items-center oya-no-print"
+        style="margin-top: 20px; gap: 12px"
+      >
+        <HandButton
+          v-if="parts.details"
+          variant="secondary"
+          size="sm"
+          :aria-expanded="showDetails"
+          @click="showDetails = !showDetails"
+        >
           {{ showDetails ? "Masquer l'analyse détaillée" : "Lire l'analyse détaillée par métier" }}
         </HandButton>
-
-        <div
-          v-if="showDetails"
-          class="oya-narration"
-          style="margin-top: 18px; padding-left: 20px; border-left: 3px solid var(--oya-line)"
-          v-html="detailsHtml"
-        />
+        <HandButton variant="dark" size="sm" @click="emit('pdf')">
+          Télécharger en PDF
+        </HandButton>
       </div>
+
+      <!-- v-show → réaffiché à l'impression (rien ne se perd au print) -->
+      <div
+        v-if="parts.details"
+        v-show="showDetails"
+        class="oya-narration oya-narration-details"
+        style="margin-top: 18px; padding-left: 20px; border-left: 3px solid var(--oya-line)"
+        v-html="detailsHtml"
+      />
 
       <Squiggle color="var(--oya-orange)" :width="120" />
     </div>
@@ -127,5 +144,18 @@ const hasContent = computed(() => parts.value.intro.length > 0)
 }
 .oya-narration > :first-child {
   margin-top: 0;
+}
+/* Chapeau éditorial : intro plus généreuse que le corps, lecture posée. */
+.oya-narration-lead p {
+  font-size: 17px;
+  line-height: 1.75;
+}
+.oya-narration-lead h3 {
+  font-size: 22px;
+}
+@media print {
+  .oya-narration-details {
+    display: block !important;
+  }
 }
 </style>

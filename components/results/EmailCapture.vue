@@ -51,7 +51,7 @@ const onSubmit = async (email: string) => {
 <template>
   <section
     class="bg-white border-t border-b border-line"
-    style="padding: 72px 24px"
+    style="padding: 52px 24px"
   >
     <div class="max-w-[560px] mx-auto text-center">
       <Eyebrow color="var(--oya-green)">Vos résultats, gardés au chaud</Eyebrow>
