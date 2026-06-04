@@ -44,6 +44,11 @@ const actionPlan = computed(
   () => payload.value.actionPlan ?? buildActionPlan(payload.value.metiers),
 )
 
+// V2.3 — URL publique de partage (client only : dépend de l'origine).
+const shareUrl = computed(() =>
+  token.value && import.meta.client ? `${window.location.origin}/partage/${token.value}` : '',
+)
+
 const onDownloadPdf = () => {
   void downloadResultsPdf(payload.value)
 }
@@ -68,7 +73,7 @@ onMounted(async () => {
   <div class="bg-white min-h-screen" data-oya-page="results">
     <ResultsNav class="oya-no-print" />
     <ResultsHeader :filters="payload.filters" />
-    <ResultsNarration :text="payload.narration" @pdf="onDownloadPdf" />
+    <ResultsNarration :text="payload.narration" :share-url="shareUrl" @pdf="onDownloadPdf" />
     <MetiersGrid :metiers="payload.metiers" />
     <ActionPlan90d v-if="actionPlan.length" :plan="actionPlan" />
     <AdvisorBand class="oya-no-print" />

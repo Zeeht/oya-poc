@@ -33,7 +33,9 @@ const mockMetiers: [MetierResult, MetierResult, MetierResult] = [
       'Spécificités de la filière agricole et alimentaire',
       'Montage de dossiers de financement public (LEADER, PAT)',
     ],
-    formationsHint: '12 formations courtes en Île-de-France',
+    // Même sémantique que le réel (W3) : liste « Nom (Organisme) · … »
+    formationsHint:
+      'Conduite de projet territorial de transition alimentaire (OYA Pro) · Data au service de la transition agri/agro (OYA Pro)',
   },
   {
     rank: 2,
@@ -50,7 +52,8 @@ const mockMetiers: [MetierResult, MetierResult, MetierResult] = [
       "Outils d'animation collective (forum ouvert, world café)",
       "Bases en sociologie de l'alimentation",
     ],
-    formationsHint: '8 formations en Île-de-France et à distance',
+    formationsHint:
+      'Nutrition durable & accompagnement alimentaire (OYA Académie) · Logistique & circuits courts alimentaires (OYA Académie)',
   },
   {
     rank: 3,
@@ -67,7 +70,8 @@ const mockMetiers: [MetierResult, MetierResult, MetierResult] = [
       'Loi EGalim et marchés publics responsables',
       'Diététique et équilibre nutritionnel',
     ],
-    formationsHint: '5 formations longues (CAP/BTS) accessibles',
+    formationsHint:
+      'Restauration collective durable & approvisionnement local (OYA Pro)',
   },
 ]
 

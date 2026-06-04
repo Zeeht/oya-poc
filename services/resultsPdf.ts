@@ -309,6 +309,9 @@ export const buildResultsPdf = async (payload: ResultsPayload): Promise<jsPDF> =
       (s) => doc.splitTextToSize(s, cardInnerW - 14) as string[],
     )
     const gapLines = m.gaps.map((g) => doc.splitTextToSize(g, cardInnerW - 14) as string[])
+    const hintLines = m.formationsHint
+      ? (doc.splitTextToSize(`→  Formations : ${m.formationsHint}`, cardInnerW) as string[])
+      : []
     let h = CARD_PAD * 2
     h += Math.max(titleLines.length * 15, 20) + 8 // rang + titre + score
     h += 12 // barre de score
@@ -316,8 +319,8 @@ export const buildResultsPdf = async (payload: ResultsPayload): Promise<jsPDF> =
     h += descLines.length * 13.5 + 8
     if (m.strengths.length) h += 16 + strengthLines.reduce((a, l) => a + l.length * 13, 0) + 4
     if (m.gaps.length) h += 16 + gapLines.reduce((a, l) => a + l.length * 13, 0) + 4
-    if (m.formationsHint) h += 16
-    return { titleLines, descLines, strengthLines, gapLines, height: h }
+    if (hintLines.length) h += hintLines.length * 13 + 3
+    return { titleLines, descLines, strengthLines, gapLines, hintLines, height: h }
   }
 
   const scoreColor = (rank: number): RGB => (rank === 1 ? ORANGE : rank === 2 ? LIME : GREEN)
@@ -411,10 +414,12 @@ export const buildResultsPdf = async (payload: ResultsPayload): Promise<jsPDF> =
       cy += 4
     }
 
-    // Formations
-    if (m.formationsHint) {
+    // Formations (wrap : le hint réel est une liste « Nom (Organisme) · … »)
+    if (prep.hintLines.length) {
       setText(F.sans, 'normal', 9, GREEN)
-      doc.text(`→  Formations : ${m.formationsHint}`, MARGIN + CARD_PAD, cy + 6)
+      prep.hintLines.forEach((ln, i) => {
+        doc.text(ln, MARGIN + CARD_PAD, cy + 6 + i * 13)
+      })
     }
 
     y = top + prep.height + 14
