@@ -56,6 +56,9 @@ export default defineNuxtConfig({
     // Privé — Airtable n'est utilisé qu'au build time (pré-rendu).
     airtableApiKey: process.env.AIRTABLE_API_KEY ?? '',
     airtableBaseId: process.env.AIRTABLE_BASE_ID ?? 'appxHIL8PRtrHEbD9',
+    // Privé — clé d'accès au dashboard admin Boris (V4). Fail-closed :
+    // si vide, /api/admin/metrics renvoie toujours 403.
+    adminKey: process.env.ADMIN_KEY ?? '',
 
     public: {
       // Public — basename pour les liens emails (inclut le token).

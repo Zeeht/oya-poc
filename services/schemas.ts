@@ -263,3 +263,87 @@ export const npsPayloadSchema = z.object({
 })
 
 export type NpsPayloadValid = z.infer<typeof npsPayloadSchema>
+
+/* ------------------------------------------------------------------ */
+/*  Dashboard admin Boris (GET /api/admin/metrics) — V4               */
+/* ------------------------------------------------------------------ */
+
+/**
+ * KPI agrégés pour le dashboard admin (V4.5 — KISS, 7 max).
+ *
+ * Source : agrégation **Airtable directe côté serveur Nuxt** (décision 04/06 :
+ * pas de workflow n8n W11 — précédent `formations.get.ts`, la clé API ne fuit
+ * jamais au navigateur).
+ *
+ * ⚠️ Sémantique des proxys (décision 04/06, zéro invention) :
+ * - `sessionsStarted` = count `Users` créés. C'est un PROXY des « sessions
+ *   démarrées » (pas d'analytics dans le POC) : il compte les questionnaires
+ *   SOUMIS, pas les visites. Étiqueté comme tel dans l'UI.
+ * - Le KPI « question qui fait abandonner » du plan §9 est RETIRÉ (aucune
+ *   donnée par question n'existe) — `AbandonHeatmap` non construit.
+ * - `diagnosticsCompleted` = `Responses.statut ∈ {scored, emailed, purged}`
+ *   (un diagnostic purgé RGPD a bien été complété ; seul `pending` est exclu).
+ *
+ * Les taux sont `null` quand le dénominateur est 0 (jamais de NaN).
+ */
+export const adminKpisSchema = z.object({
+  /** VOLUME de Responses non-pending (scored | emailed | purged) — re-tests inclus. */
+  diagnosticsCompleted: z.number().int().min(0),
+  /** Proxy : Users créés (questionnaires soumis). */
+  sessionsStarted: z.number().int().min(0),
+  /**
+   * Profils DISTINCTS ayant complété / sessionsStarted — null si dénominateur 0.
+   * ⚠️ Pas diagnosticsCompleted/sessionsStarted : un même profil peut soumettre
+   * plusieurs fois (constaté en réel : 14 responses / 3 users → >100 %).
+   */
+  completionRate: z.number().min(0).max(1).nullable(),
+  /** Users avec statut_consent=confirmed. */
+  optInConfirmed: z.number().int().min(0),
+  /** optInConfirmed / sessionsStarted — null si dénominateur 0. */
+  optInRate: z.number().min(0).max(1).nullable(),
+  /** Moyenne NPS.score sur les 30 derniers jours — null si aucun retour. */
+  npsAverage30d: z.number().min(0).max(10).nullable(),
+  /** Nombre de retours NPS sur les 30 derniers jours. */
+  npsCount30d: z.number().int().min(0),
+  /** Erreurs non résolues (table Errors, resolu≠true) — CE31.4 : signal dysfonctionnement. */
+  errorsOpen: z.number().int().min(0),
+})
+
+/** Top métiers matchés — fréquence d'apparition dans `Responses.top_3`. */
+export const adminTopJobSchema = z.object({
+  title: z.string().min(1),
+  count: z.number().int().min(0),
+})
+
+/** Étape du funnel (libellé + valeur absolue, ordre = ordre du tableau). */
+export const adminFunnelStepSchema = z.object({
+  label: z.string().min(1),
+  value: z.number().int().min(0),
+})
+
+/**
+ * Lead pour la table admin (15 derniers) — anonymisé sauf email + date
+ * (plan §9 V4.4). `email` peut être vide : certains CTA sont de simples
+ * clics d'intention. Énums alignées sur le schéma Airtable live (04/06) :
+ * `kind` a 4 options (early-email inclus — absent du handoff).
+ */
+export const adminLeadSchema = z.object({
+  kind: z.enum(['advisor', 'formations', 'early-email', 'questionnaire']),
+  email: z.string(),
+  statut: z.enum(['nouveau', 'traité', 'ignoré']).nullable(),
+  createdAt: z.string(),
+})
+
+export const adminMetricsSchema = z.object({
+  generatedAt: z.string(),
+  /** Traçabilité : données réelles ou mock de dev. */
+  source: z.enum(['airtable', 'mock']),
+  kpis: adminKpisSchema,
+  topJobs: z.array(adminTopJobSchema).max(3),
+  funnel: z.array(adminFunnelStepSchema),
+  leads: z.array(adminLeadSchema).max(15),
+  leadsTotal: z.number().int().min(0),
+})
+
+export type AdminMetrics = z.infer<typeof adminMetricsSchema>
+export type AdminLead = z.infer<typeof adminLeadSchema>
