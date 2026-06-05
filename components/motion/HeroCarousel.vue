@@ -11,6 +11,8 @@ import { onMounted, onBeforeUnmount, ref } from 'vue'
 interface Slide {
   src: string
   alt?: string
+  width?: number
+  height?: number
 }
 
 const props = withDefaults(
@@ -66,7 +68,14 @@ onBeforeUnmount(() => {
       :class="{ 'is-active': i === idx }"
       :aria-hidden="i !== idx"
     >
-      <img :src="s.src" :alt="s.alt ?? ''" :loading="i === 0 ? 'eager' : 'lazy'" />
+      <img
+        :src="s.src"
+        :alt="s.alt ?? ''"
+        :width="s.width"
+        :height="s.height"
+        :loading="i === 0 ? 'eager' : 'lazy'"
+        :fetchpriority="i === 0 ? 'high' : undefined"
+      />
     </div>
 
     <div class="oya-hero-dots" role="tablist" aria-label="Slides">

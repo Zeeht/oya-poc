@@ -8,9 +8,9 @@
 defineEmits<{ (e: 'cta'): void }>()
 
 const slides = [
-  { src: '/assets/hero-fields.jpg', alt: 'Champs de maraîchage' },
-  { src: '/assets/hero-maraichage.jpg', alt: 'Maraîchère récoltant des légumes' },
-  { src: '/assets/hero-cuisine.jpg', alt: 'Cuisinière en restauration collective' },
+  { src: '/assets/hero-fields.jpg', alt: 'Champs de maraîchage', width: 1400, height: 933 },
+  { src: '/assets/hero-maraichage.jpg', alt: 'Maraîchère récoltant des légumes', width: 933, height: 1400 },
+  { src: '/assets/hero-cuisine.jpg', alt: 'Cuisinière en restauration collective', width: 933, height: 1400 },
 ]
 
 const scrollToHow = () => {
