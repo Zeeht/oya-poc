@@ -24,6 +24,12 @@ export default defineNuxtConfig({
 
   modules: ['@nuxtjs/tailwindcss'],
 
+  // Inline la CSS des composants dans le HTML (supprime les petites requêtes
+  // CSS bloquantes au rendu — perf CE23.2).
+  features: {
+    inlineStyles: true,
+  },
+
   css: ['~/assets/css/tokens.css'],
 
   app: {
