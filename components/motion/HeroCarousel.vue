@@ -70,6 +70,8 @@ onBeforeUnmount(() => {
     >
       <img
         :src="s.src"
+        :srcset="`${s.src.replace('.jpg', '-480.jpg')} 480w, ${s.src} 900w`"
+        sizes="(max-width: 960px) 100vw, 660px"
         :alt="s.alt ?? ''"
         :width="s.width"
         :height="s.height"
