@@ -12,9 +12,14 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-05-01',
   devtools: { enabled: true },
   ssr: true,
-  // Pré-rendu complet : pas de runtime serveur en prod.
+  // Preset Nitro :
+  //  - défaut `static` (pré-rendu complet, démo locale, historique POC) ;
+  //  - sur Vercel, `NITRO_PRESET=vercel` (env projet) active le runtime
+  //    serverless pour que les routes server/api/* (submit, results, admin)
+  //    fonctionnent en prod et relaient vers n8n via tunnel (décision
+  //    déploiement jury 05/06/2026 — CE23.1).
   nitro: {
-    preset: 'static',
+    preset: process.env.NITRO_PRESET ?? 'static',
   },
 
   modules: ['@nuxtjs/tailwindcss'],
@@ -63,20 +68,4 @@ export default defineNuxtConfig({
     public: {
       // Public — basename pour les liens emails (inclut le token).
       frontBaseUrl: process.env.NUXT_PUBLIC_FRONT_BASE_URL ?? 'http://localhost:3000',
-      // Active les mocks server/api/ quand n8n n'est pas branché.
-      useN8nMocks: process.env.NUXT_PUBLIC_USE_N8N_MOCKS === 'true',
-    },
-  },
-
-  typescript: {
-    strict: true,
-    typeCheck: false, // exécuté via `npm run type-check` séparément
-  },
-
-  components: [
-    {
-      path: '~/components',
-      pathPrefix: false,
-    },
-  ],
-})
+      // Active les mocks
