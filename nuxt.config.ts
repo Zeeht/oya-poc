@@ -68,4 +68,20 @@ export default defineNuxtConfig({
     public: {
       // Public — basename pour les liens emails (inclut le token).
       frontBaseUrl: process.env.NUXT_PUBLIC_FRONT_BASE_URL ?? 'http://localhost:3000',
-      // Active les mocks
+      // Active les mocks server/api/ quand n8n n'est pas branché.
+      useN8nMocks: process.env.NUXT_PUBLIC_USE_N8N_MOCKS === 'true',
+    },
+  },
+
+  typescript: {
+    strict: true,
+    typeCheck: false, // exécuté via `npm run type-check` séparément
+  },
+
+  components: [
+    {
+      path: '~/components',
+      pathPrefix: false,
+    },
+  ],
+})
