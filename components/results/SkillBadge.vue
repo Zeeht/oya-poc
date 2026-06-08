@@ -30,6 +30,7 @@ const isHave = computed(() => props.kind === 'have')
     }"
   >
     <span
+      role="img"
       :aria-label="isHave ? 'Compétence acquise' : 'Compétence à développer'"
       :style="{
         color: isHave ? 'var(--oya-lime)' : 'var(--oya-orange)',
@@ -67,5 +68,4 @@ const isHave = computed(() => props.kind === 'have')
       </svg>
     </span>
     {{ label }}
-  </span>
-</template>
+  </s
