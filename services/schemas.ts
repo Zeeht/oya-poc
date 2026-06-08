@@ -347,3 +347,27 @@ export const adminMetricsSchema = z.object({
 
 export type AdminMetrics = z.infer<typeof adminMetricsSchema>
 export type AdminLead = z.infer<typeof adminLeadSchema>
+
+/* ------------------------------------------------------------------ */
+/*  Tracking front anonyme (POST /api/track → table Errors)  CE27.3    */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Événement de supervision front, STRICTEMENT anonyme (aucune PII).
+ * Émis par le plugin client `plugins/track.client.ts` sur une erreur Vue,
+ * un `window.onerror` / `unhandledrejection`, ou un jalon de parcours
+ * volontaire. Le serveur tronque encore par sécurité avant écriture Airtable.
+ *
+ * - `kind`    : 'error' (incident) | 'event' (jalon, ex: 'submit_ok')
+ * - `name`    : libellé court non sensible (ex: 'vue_error', 'submit_ok')
+ * - `message` : message d'erreur tronqué — JAMAIS d'email ni de réponse user
+ * - `path`    : route au moment de l'incident (sans query string)
+ */
+export const trackEventSchema = z.object({
+  kind: z.enum(['error', 'event']),
+  name: z.string().min(1).max(80),
+  message: z.string().max(500).optional(),
+  path: z.string().max(200).optional(),
+})
+
+export type TrackEvent = z.infer<typeof trackEventSchema>

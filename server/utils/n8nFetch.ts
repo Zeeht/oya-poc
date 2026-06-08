@@ -101,7 +101,10 @@ export const fetchWithRetry = async <T>(
   let attempt = 0
   for (;;) {
     try {
-      return await $fetch<T>(url, options)
+      // `options` (ofetch FetchOptions) a un `method: string` plus large que le
+      // type attendu par $fetch (Nitro). Cast localise : contrat runtime identique.
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      return (await ($fetch as any)(url, options)) as T
     } catch (err) {
       attempt += 1
       if (attempt > policy.retries || !policy.shouldRetry(err)) throw err
