@@ -68,4 +68,5 @@ const isHave = computed(() => props.kind === 'have')
       </svg>
     </span>
     {{ label }}
-  </s
+  </span>
+</template>
