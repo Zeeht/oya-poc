@@ -80,7 +80,7 @@ const scrollToHow = () => {
           class="text-ink"
           style="margin-top: 18px; font-size: 16px; line-height: 1.6; max-width: 460px"
         >
-          6&nbsp;minutes. 13&nbsp;questions. Des recommandations de métiers de la transition
+          6&nbsp;minutes. 15&nbsp;questions. Des recommandations de métiers de la transition
           alimentaire adaptées à votre profil — avec les formations disponibles pour y accéder.
         </p>
 

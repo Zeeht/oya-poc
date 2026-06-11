@@ -42,7 +42,7 @@ export default defineNuxtConfig({
         {
           name: 'description',
           content:
-            "OYA — Outil de diagnostic d'orientation vers les métiers de la transition alimentaire. 13 questions, 6 minutes, recommandations personnalisées.",
+            "OYA — Outil de diagnostic d'orientation vers les métiers de la transition alimentaire. 15 questions, 6 minutes, recommandations personnalisées.",
         },
       ],
       link: [

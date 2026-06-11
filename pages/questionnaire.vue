@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Page E3 — Questionnaire 13 questions.
+ * Page E3 — Questionnaire 15 questions.
  * Glue minimale entre `useAnswers` (persistance) + `useQuestionnaire`
  * (logique pure) + composants présentation (QuestionScreen, footer, overlay).
  * Référence : `oya-prototype/project/questionnaire.jsx`.
@@ -58,21 +58,11 @@ const onTransitionDone = () => {
   if (r.terminal) router.push('/email')
 }
 
-const onQuit = () => {
-  if (
-    typeof window !== 'undefined' &&
-    window.confirm(
-      "Vos réponses sont sauvegardées localement.\n\nRetour à l'accueil ?",
-    )
-  ) {
-    router.push('/')
-  }
-}
 </script>
 
 <template>
   <div class="bg-white min-h-screen flex flex-col" data-oya-page="questionnaire">
-    <QNav @quit="onQuit" />
+    <QNav />
     <TopProgress :value="q.progress.value" />
 
     <div

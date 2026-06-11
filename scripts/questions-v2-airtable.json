@@ -1,0 +1,175 @@
+{
+  "_comment": "Snapshot hors-ligne de la table Questions (V2, base appxHIL8PRtrHEbD9) au 2026-06-11. Forme STRICTEMENT identique au payload renvoye par W1bis (/webhook/oya-questions) : { ordre, texte_question, type, options:[{label}] } — tags/effects strippes comme le fait W1bis. Source de secours du generateur quand W1bis n'est pas joignable (ex. sandbox, build CI). Post-bascule, le generateur relit W1bis (=Airtable actif=true) et ce fichier devient une simple reference.",
+  "questions": [
+    {
+      "ordre": 1,
+      "texte_question": "Où en êtes-vous dans votre parcours professionnel ?",
+      "type": "single",
+      "options": [
+        { "label": "Je suis en reconversion active, j'ai quitté (ou quitte bientôt) mon poste" },
+        { "label": "Je suis en emploi et j'explore discrètement d'autres voies" },
+        { "label": "Je suis en recherche d'emploi" },
+        { "label": "Je porte ou veux lancer un projet (création, association, ferme...)" },
+        { "label": "Je suis déjà dans le secteur alimentaire et je veux évoluer" }
+      ]
+    },
+    {
+      "ordre": 2,
+      "texte_question": "Dans quel grand domaine avez-vous surtout travaillé jusqu'ici ?",
+      "type": "single",
+      "options": [
+        { "label": "Management, coordination, gestion de projet, conseil" },
+        { "label": "Technique, sciences, ingénierie, numérique, data" },
+        { "label": "Commerce, relation client, marketing, communication" },
+        { "label": "Opérationnel, terrain, production, logistique, artisanat" },
+        { "label": "Social, éducation, accompagnement, santé, formation" }
+      ]
+    },
+    {
+      "ordre": 3,
+      "texte_question": "Quel est votre niveau de formation ?",
+      "type": "single",
+      "options": [
+        { "label": "Sans diplôme, CAP ou BEP" },
+        { "label": "Bac, ou Bac+2 (BTS, DUT...)" },
+        { "label": "Bac+3 (licence, BUT...)" },
+        { "label": "Bac+4, Bac+5 ou plus" }
+      ]
+    },
+    {
+      "ordre": 4,
+      "texte_question": "Comment décrivez-vous votre expérience professionnelle ?",
+      "type": "single",
+      "options": [
+        { "label": "Je débute ou je sors d'une formation (moins de 3 ans)" },
+        { "label": "Je suis autonome et opérationnel·le dans mon domaine (3 à 8 ans)" },
+        { "label": "J'ai managé des équipes ou piloté des projets (8 ans et plus)" },
+        { "label": "J'ai déjà changé de secteur — mon profil est mixte et construit" }
+      ]
+    },
+    {
+      "ordre": 5,
+      "texte_question": "Dans votre travail, qu'est-ce qui vous décrit le mieux ?",
+      "type": "single",
+      "options": [
+        { "label": "Je coordonne, j'organise, je fédère des équipes ou des acteurs" },
+        { "label": "J'analyse, je diagnostique, je résous des problèmes complexes" },
+        { "label": "Je produis, je réalise — j'aime le concret et le résultat tangible" },
+        { "label": "J'enseigne, j'accompagne, je transmets à d'autres" },
+        { "label": "Je convaincs, je développe des relations, je crée des opportunités" }
+      ]
+    },
+    {
+      "ordre": 6,
+      "texte_question": "Parmi ces savoir-faire, lequel est le plus proche de ce que vous faites bien ?",
+      "type": "single",
+      "options": [
+        { "label": "Gérer des données, des tableaux de bord, du reporting ou de l'analyse" },
+        { "label": "Animer des groupes, former, accompagner des publics variés" },
+        { "label": "Piloter un projet de A à Z — planning, livrables, parties prenantes" },
+        { "label": "Gérer la qualité, la conformité, les normes ou les process" },
+        { "label": "Organiser des flux physiques — stocks, approvisionnement, logistique" }
+      ]
+    },
+    {
+      "ordre": 7,
+      "texte_question": "Sur quelle partie de la chaîne alimentaire vous imaginez-vous agir ?",
+      "type": "single",
+      "options": [
+        { "label": "À la production — cultiver, élever, faire pousser" },
+        { "label": "À la transformation — cuisiner, fabriquer, améliorer les produits" },
+        { "label": "À la distribution — organiser les flux, rapprocher producteurs et consommateurs" },
+        { "label": "À la table — restauration, éducation alimentaire, gastronomie durable" },
+        { "label": "Sur l'ensemble du système — projets territoriaux, stratégie, coordination" }
+      ]
+    },
+    {
+      "ordre": 8,
+      "texte_question": "Certains métiers demandent un vrai travail physique. Et pour vous ?",
+      "type": "single",
+      "options": [
+        { "label": "C'est un atout — j'aime le travail physique" },
+        { "label": "C'est possible ponctuellement, mais pas tous les jours" },
+        { "label": "Je dois l'éviter (santé, préférence forte)" }
+      ]
+    },
+    {
+      "ordre": 9,
+      "texte_question": "Dans quel type de territoire vous projetez-vous ?",
+      "type": "single",
+      "options": [
+        { "label": "Plutôt en ville ou en périphérie urbaine" },
+        { "label": "Plutôt à la campagne, en zone rurale ou agricole" },
+        { "label": "Peu importe — je m'adapte au territoire du métier" }
+      ]
+    },
+    {
+      "ordre": 10,
+      "texte_question": "Dans quel délai souhaitez-vous être en activité dans votre nouveau domaine ?",
+      "type": "single",
+      "options": [
+        { "label": "Dans les 3 prochains mois — j'ai besoin d'insertion rapide" },
+        { "label": "D'ici 6 à 12 mois — je me prépare et je suis prêt·e à me former" },
+        { "label": "Dans 1 à 2 ans — je peux me permettre une formation longue" },
+        { "label": "Pas de pression de délai — je cherche le bon chemin, pas le plus court" }
+      ]
+    },
+    {
+      "ordre": 11,
+      "texte_question": "Si une formation est nécessaire, combien de temps pouvez-vous y consacrer ?",
+      "type": "single",
+      "options": [
+        { "label": "Moins de 3 mois" },
+        { "label": "Entre 3 mois et 1 an" },
+        { "label": "Plus d'un an, si le projet en vaut la peine" },
+        { "label": "Je ne peux pas me former pour le moment" }
+      ]
+    },
+    {
+      "ordre": 12,
+      "texte_question": "Dans quel type de structure aimeriez-vous travailler ?",
+      "type": "single",
+      "options": [
+        { "label": "Association, coopérative, économie sociale et solidaire" },
+        { "label": "Secteur public, collectivités (cantines, communes...)" },
+        { "label": "Entreprise privée (PME, industrie, distribution...)" },
+        { "label": "À mon compte — créer ou reprendre une activité" }
+      ]
+    },
+    {
+      "ordre": 13,
+      "texte_question": "Avez-vous déjà été en contact avec le monde agricole ou alimentaire ?",
+      "type": "single",
+      "options": [
+        { "label": "Non — c'est une découverte totale, et c'est ce qui m'attire" },
+        { "label": "Oui, dans ma vie personnelle (potager, consommation engagée, AMAP...)" },
+        { "label": "Oui, via une formation, un stage ou du bénévolat dans ce domaine" },
+        { "label": "Oui — j'ai une vraie expérience professionnelle dans ce secteur" }
+      ]
+    },
+    {
+      "ordre": 14,
+      "texte_question": "Dans votre prochain métier, qu'est-ce qui prime vraiment pour vous ?",
+      "type": "multi",
+      "options": [
+        { "label": "Un impact environnemental direct et mesurable (sol, eau, biodiversité)" },
+        { "label": "Un lien humain fort — transmettre, accompagner, former" },
+        { "label": "Contribuer à l'économie locale — circuits courts, territoires" },
+        { "label": "Innover — expérimenter de nouvelles pratiques, être à la frontière du secteur" },
+        { "label": "Garantir la qualité et la sécurité — ce que les gens mangent compte" }
+      ]
+    },
+    {
+      "ordre": 15,
+      "texte_question": "Face à un problème professionnel complexe, comment réagissez-vous naturellement ?",
+      "type": "single",
+      "options": [
+        { "label": "Je cherche d'abord à comprendre le système dans sa globalité" },
+        { "label": "Je mobilise les bonnes personnes — je fédère autour d'une solution" },
+        { "label": "Je passe vite à l'action et j'ajuste en marchant" },
+        { "label": "J'analyse les données disponibles et je structure une réponse" },
+        { "label": "Je m'inspire de ce qui a marché ailleurs et j'adapte" }
+      ]
+    }
+  ]
+}

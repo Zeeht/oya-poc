@@ -23,7 +23,7 @@ const mockMetiers: [MetierResult, MetierResult, MetierResult] = [
       label: 'Métier en forte tension — beaucoup de recrutements',
     },
     description:
-      "Ce métier correspond bien à votre expérience en gestion et votre attrait pour le terrain. Il combine un travail mixte bureau / terrain, des missions de pilotage de projets territoriaux, et une vraie marge d'autonomie — compatible avec votre contrainte de mobilité régionale.",
+      "Ce métier correspond bien à votre expérience en gestion et votre attrait pour le terrain. Il combine un travail mixte bureau / terrain, des missions de pilotage de projets territoriaux, et une vraie marge d'autonomie.",
     strengths: [
       "Gestion de projet et coordination d'équipes",
       'Aisance relationnelle et animation de réunions',
@@ -70,14 +70,13 @@ const mockMetiers: [MetierResult, MetierResult, MetierResult] = [
       'Loi EGalim et marchés publics responsables',
       'Diététique et équilibre nutritionnel',
     ],
-    formationsHint:
-      'Restauration collective durable & approvisionnement local (OYA Pro)',
+    formationsHint: 'Restauration collective durable & approvisionnement local (OYA Pro)',
   },
 ]
 
 export const mockResultsPayload: ResultsPayload = {
   generatedAt: new Date().toISOString(),
-  filters: ['Sans pénibilité physique', 'Île-de-France', 'Rémunération SMIC+'],
+  filters: ['Sans pénibilité physique'],
   narration:
     "# Votre parcours vers la transition alimentaire\n\nVotre profil révèle un vrai goût pour la coordination et le terrain, doublé d'une sensibilité forte aux enjeux de transition. C'est une combinaison précieuse : elle ouvre des métiers où l'on relie les gens, les territoires et les pratiques alimentaires de demain.\n\n---\n\n## **1. Chargé·e de projet alimentation durable**\n\n**Correspondance : très forte.** Ce métier valorise votre expérience en gestion et votre attrait pour le terrain, avec une vraie marge d'autonomie.\n\n## **2. Animateur·rice de réseau alimentaire**\n\n**Correspondance : forte.** Un métier de contact humain et de transmission, principalement régional.\n\n## **À explorer sans tarder**\n\nCes trois pistes partent toutes de vos acquis. Prenez le temps de les explorer sans pression : une reconversion réussie, c'est d'abord un chemin qui vous ressemble.",
   metiers: mockMetiers,

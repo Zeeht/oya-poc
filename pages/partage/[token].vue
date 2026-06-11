@@ -181,7 +181,7 @@ onMounted(async () => {
             <CircledWord color="var(--oya-coral)">vous</CircledWord> correspondent.
           </p>
           <p style="margin-top: 12px; font-size: 15px; color: rgba(42, 58, 71, 0.78); line-height: 1.6">
-            13 questions, 5 minutes, gratuit — et un plan d'action pour vos 90 prochains jours.
+            15 questions, 6 minutes, gratuit — et un plan d'action pour vos 90 prochains jours.
           </p>
           <div class="inline-flex" style="margin-top: 20px">
             <NuxtLink to="/" style="text-decoration: none">

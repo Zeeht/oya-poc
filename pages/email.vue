@@ -3,7 +3,7 @@
  * Page E3.5 — Capture email (entre questionnaire et /analyse).
  *
  * W1 a besoin de l'email au moment du submit (création User + envoi du lien
- * double opt-in). On le capture donc une fois les 13 questions répondues,
+ * double opt-in). On le capture donc une fois les 15 questions répondues,
  * juste avant l'écran d'analyse qui déclenche la soumission réelle.
  * L'email est persisté via `useSubmission` puis consommé par `/analyse`.
  */

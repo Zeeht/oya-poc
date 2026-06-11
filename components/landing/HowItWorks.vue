@@ -10,9 +10,9 @@ import { computed } from 'vue'
 const steps = [
   {
     n: '01',
-    title: 'Répondez à 13 questions',
-    body: 'Votre situation, vos compétences, vos contraintes pratiques (mobilité, rémunération, pénibilité). Simple et rapide.',
-    meta: 'Durée : ~ 4 minutes',
+    title: 'Répondez à 15 questions',
+    body: 'Votre situation, vos compétences, vos contraintes pratiques (territoire, disponibilité, rapport au travail physique). Simple et rapide.',
+    meta: 'Durée : ~ 6 minutes',
     accent: 'var(--oya-coral)',
     ornament: 'seed' as const,
   },
